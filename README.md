@@ -15,6 +15,7 @@ TVs: /?key=… ◀── page checks /api/board every 5 min ◀─────�
 
 | Path | What it does |
 |---|---|
+| `public/upload.html` | Browser upload page for Muse or a person: token, workbook or JSON, then the result. |
 | `public/index.html` | The board. Loads `/api/board`, checks for new data every 5 minutes, and redraws when it changes. Goals and selling days are in the `CONFIG` block at the top of the script. |
 | `netlify/functions/ingest.mjs` | `POST /api/ingest`. Takes the workbook (raw bytes or multipart field `file`) or board JSON, then parses, cleans and saves it. Keeps every upload under `history/`. |
 | `netlify/functions/board.mjs` | `GET /api/board` returns the latest data. `GET /api/status` returns when the last upload came in, how old it is, and any parser warnings. |
@@ -47,7 +48,9 @@ Optional additions to the link: `&screen=LFS` starts on one screen, `&sec=30` se
 
 ## What Muse sends (every 2 hours)
 
-Use either option. Both go to the same endpoint and need the same token.
+**From a browser:** open `https://YOUR-BOARD-SITE.netlify.app/upload.html`, enter the upload token, choose the workbook (or paste JSON) and click Upload. The page shows the snapshot time, the salesperson count, total units, and any warnings.
+
+**Straight to the endpoint:** use either option below. Both need the same token.
 
 **A. The workbook (easiest, same file as today)**
 
