@@ -405,7 +405,7 @@ async function poll(){
     const d = await getJSON(FEED.url);
     if(d && d.people){ const stamp=d.receivedAt||d.asOf; if(stamp!==lastStamp){ lastStamp=stamp; applyData(d); mount(); } }
   }catch(e){
-    if(!DATA) document.getElementById('screens').innerHTML=`<div class="empty" style="font-size:28px;padding:60px">${String(e.message)==='401'?'This board link is missing its view key.':'Waiting for the first data upload…'}</div>`;
+    if(!DATA) document.getElementById('screens').innerHTML=`<div class="empty" style="font-size:28px;padding:60px">${String(e.message)==='401'?(VIEW_KEY?'This board link’s key doesn’t match the site’s BOARD_VIEW_KEY.':'This board link is missing its view key. Add ?key=… to the end of the address.'):'Waiting for the first data upload…'}</div>`;
   }
   freshness();
 }
