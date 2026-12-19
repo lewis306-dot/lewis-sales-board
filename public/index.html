@@ -78,6 +78,7 @@ body.cursor{cursor:default}
 .chip.y{background:rgba(246,194,28,.16);color:var(--yellow)}
 .chip.r{background:rgba(227,38,45,.18);color:#ff5a5f}
 .chip.gr{background:#1e1e21;color:#aaa}
+.chip.pastdue{background:rgba(227,38,45,.22);color:#ff5a5f;border:1px solid rgba(227,38,45,.55)}
 .units{font:700 calc(var(--rh)*.74) var(--cond)!important}
 .mix{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#1b1b1e}
 .mix i{display:block;height:100%}
@@ -279,6 +280,27 @@ function rankBy(list, key){
   const s=[...list].sort((a,b)=>(num(b[key])??-1)-(num(a[key])??-1));
   let prev=null, r=0; s.forEach((p,i)=>{ const v=num(p[key]); if(v!==prev){r=i+1;prev=v;} p._r=r; }); return s;
 }
+// Appointment status chip. An appointment still marked Upcoming turns into a red "Past due" once its time has passed
+// (Central time). updateApptChips() re-checks every minute, so chips flip without waiting for a new upload.
+function apptChip(x){
+  if(/complete|show/i.test(x.status||'')) return '<span class="chip sold">✓ Showed</span>';
+  const m = toMin(x.checkIn);
+  return `<span class="chip y apchip" data-t="${m===9999?'':m}">Upcoming</span>`;
+}
+function centralNow(){
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+  return { ymd: +parts.year*10000 + +parts.month*100 + +parts.day, min: (+parts.hour)*60 + +parts.minute };
+}
+function updateApptChips(){
+  if(!DATA) return;
+  const now = centralNow(), p = DATA.period, dataYmd = p.year*10000 + p.month*100 + p.day;
+  document.querySelectorAll('.apchip').forEach(el=>{
+    const t = el.dataset.t; if(t==='') return;               // no time set: stays Upcoming
+    const past = dataYmd < now.ymd || (dataYmd === now.ymd && +t < now.min);
+    el.classList.toggle('pastdue', past); el.classList.toggle('y', !past);
+    el.textContent = past ? 'Past due' : 'Upcoming';
+  });
+}
 function custName(c){ if(!c) return ''; if(/\b(inc|llc|co|corp)\b/i.test(c)) return c; const w=c.trim().split(/\s+/); return w[w.length-1]; }
 function pctCls(p){ if(p===null) return ''; return p>=.5?'g':p>=.2?'y':'r'; }
 function mixBar(p,w){ const t=MAXU; return `<div class="mix" style="width:${w}px"><i class="n" style="width:${(p.new||0)/t*100}%"></i><i class="u" style="width:${(p.used||0)/t*100}%"></i><i class="b" style="width:${(p.blank||0)/t*100}%"></i></div>`; }
@@ -415,7 +437,7 @@ DATA.sold.forEach(s=>{
       const vs=DATA.visits.filter(x=>x.store===code).sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn));
       const li=(rows)=>rows.length?`<table class="lst" style="--lh:52px">${rows.join('')}</table>`:'<div class="empty">None today</div>';
       extra=`<div class="lay tvOnly" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px">
-        <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Appointments today</h2></div>${li(ap.map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td><span class="v">${esc(custName(x.customer))}</span><span class="c">${esc(x.vehicle||'')}</span></td><td>${esc(x.sp)}</td><td class="r" style="width:120px">${x.status==='Completed'?'<span class="chip sold">✓ Showed</span>':'<span class="chip y">Upcoming</span>'}</td></tr>`))}</div>
+        <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Appointments today</h2></div>${li(ap.map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td><span class="v">${esc(custName(x.customer))}</span><span class="c">${esc(x.vehicle||'')}</span></td><td>${esc(x.sp)}</td><td class="r" style="width:120px">${apptChip(x)}</td></tr>`))}</div>
         <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Showroom today</h2></div>${li(vs.map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td>${esc(custName(x.customer))}</td><td>${esc(x.sp)}</td><td style="color:#bbb;font-weight:500">${esc(x.source)}</td><td class="r" style="width:84px">${x.status==='SOLD'?'<span class="chip sold">Sold</span>':x.checkOut==='(open)'?'<span class="chip y">Open</span>':'<span class="chip gr">✓ Done</span>'}</td></tr>`))}</div></div>`;
     }
     const html = `<div class="lay" style="display:grid;grid-template-columns:1fr 400px;gap:22px;height:100%">
@@ -444,7 +466,7 @@ DATA.sold.forEach(s=>{
     ${tile('Videos sent',TODAY.videos.today,`MTD ${TODAY.videos.mtd} · LFS ${TODAY.videos.by.LFS[0]} · LCD ${TODAY.videos.by.LCD[0]} · SFS ${TODAY.videos.by.SFS[0]}`)}
     ${tile('Tasks done',TODAY.tasks,'All stores, today')}</div>`;
   const sold = DATA.sold.map(x=>`<tr><td style="width:62px"><span class="chip tag">${x.store}</span></td><td><span class="v">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</span><span class="c">${esc(custName(x.customer))} · ${esc(x.stock)}</span></td><td style="width:150px"><span class="v">${esc(x.sp)}</span>${x.trade&&x.trade!=='—'?`<span class="c">⇄ Trade</span>`:''}</td><td class="r" style="width:80px"><span class="chip ${x.type==='New'?'r':x.type==='Used'?'gr':'tag'}">${esc(x.type)}</span></td></tr>`).join('');
-  const appts = [...DATA.appts].sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn)).map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td><span class="v">${esc(custName(x.customer))}</span><span class="c">${esc(x.vehicle||'')}</span></td><td style="width:130px"><span class="v">${esc(x.sp)}</span><span class="c">${x.store}</span></td><td class="r" style="width:120px">${x.status==='Completed'?'<span class="chip sold">✓ Showed</span>':'<span class="chip y">Upcoming</span>'}</td></tr>`).join('');
+  const appts = [...DATA.appts].sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn)).map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td><span class="v">${esc(custName(x.customer))}</span><span class="c">${esc(x.vehicle||'')}</span></td><td style="width:130px"><span class="v">${esc(x.sp)}</span><span class="c">${x.store}</span></td><td class="r" style="width:120px">${apptChip(x)}</td></tr>`).join('');
   const vis = [...DATA.visits].sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn)).map(x=>{
     const more = /more/i.test(x.customer);
     const st = x.status==='SOLD'?'<span class="chip sold">Sold</span>': (x.checkOut==='(open)'?'<span class="chip y">Open</span>':(x.checkOut?'<span class="chip gr">✓ Done</span>':'<span class="chip gr">—</span>'));
@@ -491,7 +513,7 @@ function mount(){
   document.getElementById('hLeft').innerHTML = `<b>${wdl}</b> working day${wdl===1?'':'s'} remaining`;
   document.getElementById('hDate').textContent=`${TODAY.dateLabel} · data as of ${TODAY.snapDeals}`;
   document.getElementById('src').innerHTML=`<b>Deals</b> Tekion ${esc(TODAY.snapDeals)} · <b>Calls</b> store CRM ${esc(TODAY.snapCalls)} · <b>Videos</b> store CRM ${esc(TODAY.snapVideos)} · <b>Texts, tasks, appts, visits</b> Tekion CRM ${esc(TODAY.snapDeals)}`;
-  freshness();
+  freshness(); updateApptChips();
   cur=-1; const sid=keep || qs.get('screen'); go(sid? Math.max(0,SCREENS.findIndex(s=>s.id===sid)) : 0);
 }
 // Snapshot pill: green dot when fresh, yellow when older than staleHours, red when older than oldHours.
@@ -516,7 +538,7 @@ async function poll(){
   freshness();
 }
 function tick(){ const d=new Date(); let h=d.getHours(), m=d.getMinutes(); const ap=h>=12?'PM':'AM'; h=h%12||12; document.getElementById('hClock').innerHTML=`${h}:${String(m).padStart(2,'0')}<small>${ap}</small>`; }
-tick(); setInterval(tick,10000);
+tick(); setInterval(tick,10000); setInterval(updateApptChips,60000);
 
 
 function go(i){
