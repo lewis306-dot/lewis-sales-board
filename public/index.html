@@ -134,6 +134,76 @@ body.cursor{cursor:default}
 .src b{color:#ccc;font-weight:700}
 .paused{display:none;margin-left:10px;font:700 14px var(--cond);letter-spacing:2px;color:var(--yellow)}
 body.isPaused .paused{display:inline}
+
+/* ===== Phone & iPad portrait: stacked layout, tabs instead of rotation. The TV layout above is untouched. ===== */
+.phOnly{display:none}
+html.phone,html.phone body{height:auto;overflow:visible}
+html.phone body{overflow-x:hidden;cursor:default}
+.phone .tvOnly{display:none!important}
+.phone .phOnly{display:block}
+.phone #stage{position:static;width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.phone .hdr{position:static;height:auto;flex-wrap:wrap;gap:10px 16px;order:1}
+.phone .brand .sm{font-size:12px;letter-spacing:2px} .phone .brand .lg{font-size:30px}
+.phone .month{flex-basis:100%;order:3;gap:8px}
+.phone .month .mname{font-size:22px} .phone .month .day,.phone .month .left{font-size:15px} .phone .month .left b{font-size:17px}
+.phone .snap{margin-left:auto;font-size:13px;padding:5px 12px;letter-spacing:1.5px}
+.phone .clock{display:none}
+.phone .ftr{position:sticky;top:0;z-index:5;order:2;height:auto;background:#000;margin:12px -12px 10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.phone #tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1}
+.phone #tabs::-webkit-scrollbar{display:none}
+.phone .tab{flex:none;font-size:15px;padding:9px 13px;color:#8b8b90}
+.phone .tab.on{color:#fff;background:#1c1c1f}
+.phone .tab .prog{display:none}
+.phone .paused,.phone .ftr .src{display:none!important}
+.phone .screens{position:static;order:3}
+.phone .screen{position:static;display:none;opacity:1;transition:none}
+.phone .screen.on{display:block}
+.phone .lay{display:flex!important;flex-direction:column!important;height:auto!important;gap:14px!important}
+.phone .lay>div{flex:none!important}
+.phone .panel{padding:14px;border-radius:12px}
+.phone .ptitle{flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}
+.phone .ptitle h2{font-size:21px;border-left-width:4px;padding-left:9px}
+.phone .ptitle .meta{margin-left:0;font-size:14px;gap:12px;flex-wrap:wrap} .phone .ptitle .meta b{font-size:18px}
+.phone .legend{font-size:13px;gap:12px;flex-wrap:wrap}
+.phone .fnote{position:static!important;margin-top:10px;font-size:13px!important}
+.phone .big{font-size:76px}
+.phone .kv{font-size:15px;padding:8px 0} .phone .kv b{font-size:22px}
+.phone .tiles{grid-template-columns:repeat(2,1fr)!important;gap:10px;margin-bottom:14px!important}
+.phone .tile{padding:12px 14px;border-radius:12px}
+.phone .tile .lab{font-size:13px} .phone .tile .val{font-size:38px;margin-top:4px} .phone .tile .val small{font-size:18px}
+.phone .tile .ft{font-size:12px;white-space:normal}
+.phone .lst{font-size:17px!important;--lh:auto!important}
+.phone .lst td{height:auto;padding:8px 4px;width:auto!important;font-size:16px}
+.phone .lst td.t{width:68px!important;font-size:14px}
+.phone .lst .v{font-size:16px} .phone .lst .c{font-size:12px}
+.phone .lst td.r{width:auto!important}
+.phone .chip{font-size:11px;padding:3px 6px}
+.phone .lb{display:flex;flex-direction:column;gap:12px;height:auto}
+.phone .lb .panel{padding:12px 14px}
+.phone .lb h3{font-size:19px}
+.phone .lb .it{padding:7px 0;gap:10px}
+.phone .lb .it .rk{--rh:34px}
+.phone .lb .it .who b{font-size:18px} .phone .lb .it .who span{font-size:12px}
+.phone .lb .it .num{font-size:26px}
+.phone .empty{font-size:15px}
+/* salesperson cards */
+.plist .pr{--rh:34px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:10px;row-gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+.plist .pr.lead{background:rgba(246,194,28,.09);margin:0 -14px;padding:10px 14px;border-radius:8px}
+.plist .pr .rk{grid-row:1/span 3;align-self:start}
+.plist .pn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.plist .pn b{font:700 21px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.plist .pu{font:700 30px/1 var(--cond);text-align:right}
+.plist .pu small{display:block;font:500 11px var(--body);color:var(--mute);margin-top:2px;letter-spacing:.5px}
+.plist .pl,.plist .pa{grid-column:2/4}
+.plist .pl .mix{width:100%;height:7px;margin-bottom:4px}
+.plist .ps,.plist .pa{display:flex;flex-wrap:wrap;gap:2px 12px;font:600 16px var(--cond);align-items:baseline}
+.plist .ps i,.plist .pa i{font:500 11px var(--body);font-style:normal;color:var(--mute);margin-right:4px;letter-spacing:.3px;text-transform:uppercase}
+.plist .pa{padding-top:4px;border-top:1px dashed #222}
+.plist .pa em{font:700 11px var(--body);font-style:normal;color:#ccc;letter-spacing:1px;text-transform:uppercase}
+.plist .pr.house{color:var(--mute)} .plist .pr.house .rk{border-color:#2a2a2e;color:#666}
+@media (max-width:599px){ .phone .phHide{display:none} }
+@media (min-width:600px){ .phone .tiles{grid-template-columns:repeat(4,1fr)!important} .phone .lb{display:grid;grid-template-columns:1fr 1fr}
+  .phone .plist{display:grid;grid-template-columns:1fr 1fr;column-gap:22px} .phone .plist .pr.lead{margin:0;padding:10px} }
 </style>
 </head>
 <body>
@@ -216,7 +286,23 @@ function standings(list, {storeTag=false, house=null, rowH=52, groupRank=false, 
       <td>${fmt(p.tasks)}</td><td class="pct ${pctCls(tp)}">${tp===null?fmt(null):Math.round(tp*100)+'%'}</td><td class="sep ${num(p.videos)>0?'g':''}">${fmt(p.videos)}</td><td>${fmt(p.videosMTD)}</td></tr>`;
   }).join('');
   const hrow = house ? `<tr class="house"><td><span class="rk" style="border-color:#2a2a2e;color:#666;font-size:calc(var(--rh)*.32)">H</span></td><td class="l"><span style="font-size:calc(var(--rh)*.46)">${esc(house.label)}</span></td><td>${fmt(house.units)}</td><td></td><td>${fmt(house.new)}</td><td>${fmt(house.used)}</td><td>${fmt(house.trades)}</td><td></td>${showNov?'<td class="sep"></td><td></td><td></td>':''}<td class="sep"></td><td></td><td></td><td></td><td></td><td class="sep"></td><td></td></tr>` : '';
-  return `<table class="st" style="--rh:${rowH}px">${cols}${head}<tbody>${rows}${hrow}</tbody></table>`;
+  return `<table class="st tvOnly" style="--rh:${rowH}px">${cols}${head}<tbody>${rows}${hrow}</tbody></table>` + standingsPhone(list,{storeTag,house,groupRank,showNov});
+}
+// Phone/tablet: one card per salesperson instead of the 16-column row
+function standingsPhone(list,{storeTag=false,house=null,groupRank=false,showNov=true}={}){
+  const top = list.length? Math.max(...list.map(p=>p.units)) : 0;
+  const st = (l,v)=>`<span><i>${l}</i>${v}</span>`;
+  const cards = list.map(p=>{
+    const r = groupRank? p.gr : p._r, tp=num(p.tasksPct);
+    return `<div class="pr ${p.units===top?'lead':''}">
+      <span class="rk r${r}">${r}</span>
+      <div class="pn"><b>${esc(p.name)}</b>${storeTag?`<span class="chip tag">${p.store}</span>`:''}${p.soldToday?`<span class="chip sold">● Sold today${p.soldToday>1?' ×'+p.soldToday:''}</span>`:''}</div>
+      <div class="pu">${fmt(p.units)}<small>units</small></div>
+      <div class="pl">${mixBar(p,0).replace('style="width:0px"','')}<div class="ps">${st('New',fmt(p.new))}${st('Used',fmt(p.used))}${st('Trades',fmt(p.trades))}${st('Pace',paceProj(p.units).toFixed(1))}${showNov?st('Nov',fmt(p.novTotal)):''}</div></div>
+      <div class="pa"><em>Today</em>${st('Calls',fmt(p.callsOut))}${st('Txt+Em',fmt(p.txe))}${st('Video',`<b class="${num(p.videos)>0?'g':''}">${fmt(p.videos)}</b>`)}${st('Tasks',fmt(p.tasks))}${st('Tasks MTD',`<b class="pct ${pctCls(tp)}">${tp===null?fmt(null):Math.round(tp*100)+'%'}</b>`)}</div>
+    </div>`;}).join('');
+  const h = house? `<div class="pr house"><span class="rk">H</span><div class="pn"><b>${esc(house.label)}</b></div><div class="pu">${fmt(house.units)}<small>units</small></div><div class="pl"><div class="ps"><span><i>New</i>${fmt(house.new)}</span><span><i>Used</i>${fmt(house.used)}</span><span><i>Trades</i>${fmt(house.trades)}</span></div></div></div>` : '';
+  return `<div class="phOnly plist">${cards}${h}</div>`;
 }
 function houseFor(store){
   const h=DATA.house.filter(x=>x.store===store); if(!h.length) return null;
@@ -271,10 +357,10 @@ DATA.sold.forEach(s=>{
       <div style="display:flex;align-items:baseline;gap:12px"><b style="font:700 28px var(--cond)">${STORE_NAMES[c]}</b><span style="margin-left:auto;font:700 40px var(--cond)">${v.units}</span></div>
       <div class="seg" style="margin:8px 0 6px;height:12px"><i style="width:${v.new/all.units*100}%;background:var(--red)"></i><i style="width:${v.used/all.units*100}%;background:#e9e9e9"></i><i style="width:${v.blank/all.units*100}%;background:#6a6a70"></i></div>
       <div style="display:flex;gap:18px;font:500 16px var(--body);color:#bbb"><span>New <b style="color:#fff">${v.new}</b></span><span>Used <b style="color:#fff">${v.used}</b></span><span>Blank <b style="color:#fff">${v.blank}</b></span><span style="margin-left:auto">Pace <b style="color:#fff">${paceProj(v.units).toFixed(0)}</b></span>${CONFIG.goals[c]?`<span>Goal <b style="color:#fff">${CONFIG.goals[c]}</b></span>`:''}</div></div>`;}).join('');
-  const html = `<div style="display:grid;grid-template-columns:1fr 470px;gap:22px;height:100%">
+  const html = `<div class="lay" style="display:grid;grid-template-columns:1fr 470px;gap:22px;height:100%">
     <div class="panel"><div class="ptitle"><h2>December standings · all stores</h2><div class="meta"><span class="legend"><span><i style="background:var(--red)"></i>New</span><span><i style="background:#e9e9e9"></i>Used</span><span><i style="background:#6a6a70"></i>Blank stock</span><span><b class="g">●</b> Sold today</span></span></div></div>
       ${standings(top,{storeTag:true,rowH:56,groupRank:true,showNov:false})}
-      <div style="position:absolute;bottom:14px;left:22px;font:500 14px var(--body);color:var(--mute)">Top ${top.length} of ${people.length} ranked · full lists and November on each store's screen · split deals = 0.5</div></div>
+      <div class="fnote" style="position:absolute;bottom:14px;left:22px;font:500 14px var(--body);color:var(--mute)">Top ${top.length} of ${people.length} ranked · full lists and November on each store's screen · split deals = 0.5</div></div>
     <div style="display:flex;flex-direction:column;gap:22px">
       <div class="panel"><div class="ptitle"><h2>Group goal</h2></div>${goalBlock('ALL',all.units,all.new,all.used,all.blank)}</div>
       <div class="panel" style="flex:1"><div class="ptitle" style="margin-bottom:4px"><h2>By store</h2></div>${storeRows}</div>
@@ -309,11 +395,11 @@ DATA.sold.forEach(s=>{
       const ap=DATA.appts.filter(x=>x.store===code).sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn));
       const vs=DATA.visits.filter(x=>x.store===code).sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn));
       const li=(rows)=>rows.length?`<table class="lst" style="--lh:52px">${rows.join('')}</table>`:'<div class="empty">None today</div>';
-      extra=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px">
+      extra=`<div class="lay tvOnly" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px">
         <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Appointments today</h2></div>${li(ap.map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td><span class="v">${esc(custName(x.customer))}</span><span class="c">${esc(x.vehicle||'')}</span></td><td>${esc(x.sp)}</td><td class="r" style="width:120px">${x.status==='Completed'?'<span class="chip sold">✓ Showed</span>':'<span class="chip y">Upcoming</span>'}</td></tr>`))}</div>
         <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Showroom today</h2></div>${li(vs.map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td>${esc(custName(x.customer))}</td><td>${esc(x.sp)}</td><td style="color:#bbb;font-weight:500">${esc(x.source)}</td><td class="r" style="width:84px">${x.status==='SOLD'?'<span class="chip sold">Sold</span>':x.checkOut==='(open)'?'<span class="chip y">Open</span>':'<span class="chip gr">✓ Done</span>'}</td></tr>`))}</div></div>`;
     }
-    const html = `<div style="display:grid;grid-template-columns:1fr 400px;gap:22px;height:100%">
+    const html = `<div class="lay" style="display:grid;grid-template-columns:1fr 400px;gap:22px;height:100%">
       <div class="panel"><div class="ptitle"><h2>${STORE_NAMES[code]} · December standings${pages.length>1?` (${i+1}/${pages.length})`:''}</h2>
         <div class="meta"><span class="legend"><span><i style="background:var(--red)"></i>New</span><span><i style="background:#e9e9e9"></i>Used</span><span><i style="background:#6a6a70"></i>Blank</span></span></div></div>
         ${standings(pg,{house:last?house:null,rowH})}${extra}</div>
@@ -343,15 +429,15 @@ DATA.sold.forEach(s=>{
   const vis = [...DATA.visits].sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn)).map(x=>{
     const more = /more/i.test(x.customer);
     const st = x.status==='SOLD'?'<span class="chip sold">Sold</span>': (x.checkOut==='(open)'?'<span class="chip y">Open</span>':(x.checkOut?'<span class="chip gr">✓ Done</span>':'<span class="chip gr">—</span>'));
-    return `<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td>${more?'<span class="mute">+2 walk-ins</span>':esc(custName(x.customer))}</td><td style="width:180px">${esc(x.sp)}</td><td style="width:130px;color:#bbb;font-weight:500">${esc(x.source.replace(/\s*\(BeBack\)/,' · BB'))}</td><td style="width:54px;color:var(--mute);font-weight:500">${x.store}</td><td class="r" style="width:84px">${st}</td></tr>`;}).join('');
+    return `<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td>${more?'<span class="mute">+2 walk-ins</span>':esc(custName(x.customer))}</td><td style="width:180px">${esc(x.sp)}</td><td class="phHide" style="width:130px;color:#bbb;font-weight:500">${esc(x.source.replace(/\s*\(BeBack\)/,' · BB'))}</td><td class="phHide" style="width:54px;color:var(--mute);font-weight:500">${x.store}</td><td class="r" style="width:84px">${st}</td></tr>`;}).join('');
   const openCt = DATA.visits.filter(x=>x.checkOut==='(open)').length;
-  const html = `${tiles}<div style="display:grid;grid-template-columns:560px 560px 1fr;gap:22px;height:calc(100% - 172px)">
+  const html = `${tiles}<div class="lay" style="display:grid;grid-template-columns:560px 560px 1fr;gap:22px;height:calc(100% - 172px)">
     <div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta"><b>${DATA.sold.length}</b>units</div></div><table class="lst" style="--lh:72px">${sold||'<tr><td class="empty">No deals yet today</td></tr>'}</table>
-      <div style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">Tekion has no contract time, so deals are listed without times.</div></div>
+      <div class="fnote" style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">Tekion has no contract time, so deals are listed without times.</div></div>
     <div class="panel"><div class="ptitle"><h2>Appointments</h2><div class="meta">Show rate <b class="${A.rate>=60?'g':'y'}">${A.rate}%</b></div></div><table class="lst" style="--lh:70px">${appts}</table>
-      <div style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">MTD ${A.mtdShown} of ${A.mtdSched} shown (${A.mtdRate}%) · no-show status isn't tracked in Tekion</div></div>
+      <div class="fnote" style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">MTD ${A.mtdShown} of ${A.mtdSched} shown (${A.mtdRate}%) · no-show status isn't tracked in Tekion</div></div>
     <div class="panel"><div class="ptitle"><h2>Showroom traffic</h2><div class="meta"><span><b>${V.total}</b> visits</span><span><b class="y">${openCt}</b> open</span><span><b class="g">${V.sold}</b> sold</span></div></div><table class="lst" style="--lh:35px;font-size:19px">${vis}</table>
-      <div style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">"Open" = no check-out logged · MTD ${V.mtd} visits, ${V.mtdSold} sold</div></div></div>`;
+      <div class="fnote" style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">"Open" = no check-out logged · MTD ${V.mtd} visits, ${V.mtdSold} sold</div></div></div>`;
   addScreen('today','Today on the floor',html,CONFIG.secondsPerScreen.today);
 })();
 
@@ -377,7 +463,7 @@ function mount(){
   screensEl.innerHTML=''; tabsEl.innerHTML='';
   SCREENS.forEach((s,i)=>{
     const d=document.createElement('div'); d.className='screen'; d.innerHTML=s.html; screensEl.appendChild(d); s.el=d;
-    const t=document.createElement('div'); t.className='tab'; t.innerHTML=`${esc(s.label)}<span class="prog"></span>`; t.onclick=()=>go(i); tabsEl.appendChild(t); s.tab=t;
+    const t=document.createElement('div'); t.className='tab'; t.innerHTML=`${esc(s.label)}<span class="prog"></span>`; t.onclick=()=>{ go(i); if(document.documentElement.classList.contains('phone')) { window.scrollTo({top:0}); t.scrollIntoView({inline:'center',block:'nearest'}); } }; tabsEl.appendChild(t); s.tab=t;
   });
   document.getElementById('hMonth').textContent=TODAY.monthName;
   document.getElementById('hDay').textContent=`Day ${TODAY.day} of ${TODAY.daysInMonth}`;
@@ -422,7 +508,7 @@ function loop(now){
   const s=SCREENS[cur], dur=(+qs.get('sec')||s.secs)*1000;
   if(paused){ start+=now-pausedAt; } pausedAt=now;
   const p=Math.min(1,(now-start)/dur); s.tab.querySelector('.prog').style.width=(p*100)+'%';
-  if(p>=1) go(cur+1);
+  if(p>=1 && !document.documentElement.classList.contains('phone')) go(cur+1);
   requestAnimationFrame(loop);
 }
 if(window.__INLINE_DATA__){ applyData(window.__INLINE_DATA__); mount(); setInterval(freshness,60000); }
@@ -435,8 +521,17 @@ addEventListener('keydown',e=>{
 });
 let mt; addEventListener('mousemove',()=>{document.body.classList.add('cursor'); clearTimeout(mt); mt=setTimeout(()=>document.body.classList.remove('cursor'),2500);});
 
-function fit(){ const s=Math.min(innerWidth/1920, innerHeight/1080); const st=document.getElementById('stage'); st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`; }
+// Phones, and iPads held upright, get the stacked layout with tappable tabs. TVs and iPads in landscape get the 1920×1080 board scaled to fit.
+const PHONE = matchMedia('(max-width: 900px), (max-height: 500px)');
+function fit(){
+  const st=document.getElementById('stage'), phone=PHONE.matches;
+  document.documentElement.classList.toggle('phone', phone);
+  if(phone){ st.style.transform=''; return; }
+  const s=Math.min(innerWidth/1920, innerHeight/1080); st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;
+}
+PHONE.addEventListener('change',()=>{ fit(); if(cur>=0) go(cur); });
 addEventListener('resize',fit); fit();
+if(PHONE.matches && !qs.has('rotate')) { paused=true; }
 </script>
 </body>
 </html>

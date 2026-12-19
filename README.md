@@ -46,6 +46,8 @@ https://YOUR-BOARD-SITE.netlify.app/?key=BOARD_VIEW_KEY
 
 Optional additions to the link: `&screen=LFS` starts on one screen, `&sec=30` sets the seconds per screen, and `&pause` stops the rotation.
 
+**iPhone and iPad:** use the same link. On a phone, or an iPad held upright, the board switches to a scrolling layout. The screens become tabs you tap instead of rotating, and each salesperson shows as a card. An iPad in landscape shows the full TV board scaled to fit. Add `&rotate` to the link to make a phone or iPad rotate screens like the TVs. To add it to the home screen, open the link in Safari and tap Share, then Add to Home Screen.
+
 ## What Muse sends (every 2 hours)
 
 **From a browser:** open `https://YOUR-BOARD-SITE.netlify.app/upload.html`, enter the upload token, choose the workbook (or paste JSON) and click Upload. The page shows the snapshot time, the salesperson count, total units, and any warnings.
