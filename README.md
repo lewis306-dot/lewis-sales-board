@@ -16,7 +16,7 @@ TVs: /?key=… ◀── page checks /api/board every 5 min ◀─────�
 | Path | What it does |
 |---|---|
 | `public/upload.html` | Browser upload page for Muse or a person: token, workbook or JSON, then the result. |
-| `public/index.html` | The board. Loads `/api/board`, checks for new data every 5 minutes, and redraws when it changes. Goals and selling days are in the `CONFIG` block at the top of the script. |
+| `public/index.html` | The board. Loads `/api/board`, checks for new data every 5 minutes, and redraws when it changes. Goals, selling days and closed days (Sundays, Dec 24 and Dec 25, used for "working days remaining" in the header) are in the `CONFIG` block at the top of the script. |
 | `netlify/functions/ingest.mjs` | `POST /api/ingest`. Takes the workbook (raw bytes or multipart field `file`) or board JSON, then parses, cleans and saves it. Keeps every upload under `history/`. |
 | `netlify/functions/board.mjs` | `GET /api/board` returns the latest data. `GET /api/status` returns when the last upload came in, how old it is, and any parser warnings. |
 | `netlify/lib/parse-workbook.mjs` | Reads the workbook: Sales Board sheet columns by header name, plus the Store Goal + Today tables and summary lines. |

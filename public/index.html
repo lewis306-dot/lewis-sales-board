@@ -230,6 +230,10 @@ const CONFIG = {
   goals: { LFS:null, LCD:null, SFS:null },
   // Selling days. When both are set, pace switches from calendar days to selling days.
   sellingDays: { total:null, elapsed:null },
+  // Working days for the "working days remaining" count in the header.
+  // closedWeekdays: 0 = Sunday. closedDates: 'MM-DD' every year, or 'YYYY-MM-DD' for one year only.
+  // countToday: true counts the data's own day as remaining when it is a working day (uploads run during the business day).
+  workdays: { closedWeekdays:[0], closedDates:['12-24','12-25'], countToday:true },
   maxRowsPerScreen: 19,       // longer store lists split onto a second screen
   showTodayOnStoreScreens: true
 };
@@ -253,6 +257,17 @@ const STORE_NAMES = { LFS:'Lewis Ford', LCD:'Lewis CDJR', SFS:'Springdale Ford' 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => (v===null||v===undefined||v==='') ? null : Number(v);
 const fmt = v => { v=num(v); if(v===null) return '<span class="dim">–</span>'; return Number.isInteger(v)? String(v) : v.toFixed(1); };
+function isWorkday(y,m,d){
+  const W=CONFIG.workdays, dt=new Date(y,m-1,d);
+  if(W.closedWeekdays.includes(dt.getDay())) return false;
+  const md=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  return !W.closedDates.includes(md) && !W.closedDates.includes(`${y}-${md}`);
+}
+function workdaysRemaining(){
+  const p=DATA.period, dim=new Date(p.year,p.month,0).getDate(); let n=0;
+  for(let d=p.day+(CONFIG.workdays.countToday?0:1); d<=dim; d++) if(isWorkday(p.year,p.month,d)) n++;
+  return n;
+}
 const usePace = () => CONFIG.sellingDays.total && CONFIG.sellingDays.elapsed;
 const paceProj = u => usePace() ? u*CONFIG.sellingDays.total/CONFIG.sellingDays.elapsed : u*TODAY.daysInMonth/TODAY.day;
 const initials = n => n.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
@@ -468,7 +483,8 @@ function mount(){
   document.getElementById('hMonth').textContent=TODAY.monthName;
   document.getElementById('hDay').textContent=`Day ${TODAY.day} of ${TODAY.daysInMonth}`;
   document.getElementById('hBar').style.width=(TODAY.day/TODAY.daysInMonth*100)+'%';
-  document.getElementById('hLeft').innerHTML = usePace()? `<b>${CONFIG.sellingDays.total-CONFIG.sellingDays.elapsed}</b> selling days left` : `<b>${TODAY.daysInMonth-TODAY.day}</b> days left`;
+  const wdl = workdaysRemaining();
+  document.getElementById('hLeft').innerHTML = `<b>${wdl}</b> working day${wdl===1?'':'s'} remaining`;
   document.getElementById('hDate').textContent=`${TODAY.dateLabel} · data as of ${TODAY.snapDeals}`;
   document.getElementById('src').innerHTML=`<b>Deals</b> Tekion ${esc(TODAY.snapDeals)} · <b>Calls</b> store CRM ${esc(TODAY.snapCalls)} · <b>Videos</b> store CRM ${esc(TODAY.snapVideos)} · <b>Texts, tasks, appts, visits</b> Tekion CRM ${esc(TODAY.snapDeals)}`;
   freshness();
