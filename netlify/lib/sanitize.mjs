@@ -30,7 +30,7 @@ export function sanitize(feed) {
     receivedAt: feed.receivedAt,
     period: pick(feed.period, ['year', 'month', 'day']),
     snap: pick(feed.snap || {}, ['deals', 'calls', 'videos']),
-    stores: Object.fromEntries(STORES.map(s => [s, pick(feed.stores[s], ['units', 'new', 'used', 'blank'])])),
+    stores: Object.fromEntries(STORES.map(s => [s, pick(feed.stores[s], ['units', 'new', 'used', 'blank', 'goal', 'goalNew', 'goalUsed'])])),
     people: feed.people.filter(keepStore).map(p => pick(p, PERSON_KEYS)),
     house: (feed.house || []).filter(keepStore).map(p => pick(p, PERSON_KEYS)),
     sold: (feed.sold || []).filter(keepStore).map(x => ({ ...pick(x, ['sp', 'store', 'vehicle', 'stock', 'type', 'trade']), customer: lastName(x.customer) })),
