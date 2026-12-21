@@ -280,7 +280,7 @@ const diff = total - novAtPoint;
 const sold=lfsSold();
 const appts=lfsAppts();
 const apShown=appts.filter(isShown).length;
-const g=num(CONFIG.goal);
+const g=num(st.goal) ?? num(CONFIG.goal);
 const memo=`<div class="panel memo"><div class="lab">Lewis Ford · total deals</div>
 <div class="big">${fmt(total)}<small>MTD</small></div>
 <div class="kv"><span>On pace for <span class="dim">(working days)</span></span><b>${proj.toFixed(0)}</b></div>
