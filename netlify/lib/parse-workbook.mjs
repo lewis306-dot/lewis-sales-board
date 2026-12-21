@@ -126,11 +126,16 @@ export async function parseWorkbook(buffer, { receivedAt = new Date().toISOStrin
     const r = G[i];
     sold.push({ deal: str(r[0]), sp: str(r[1]), store: str(r[2]), vehicle: str(r[3]) || '', customer: str(r[4]), stock: str(r[5]), type: str(r[6]), trade: str(r[7]) });
   }
-  // Appointment and visit tables both start with a "Store | Customer" header
+  // Appointment and visit tables both start with a "Store | Customer" header.
+  // Store cells may be plain codes ("LFS") or full names ("Lewis Ford (LFS)"); normalize to the code.
+  const storeCode = v => { const s = str(v) || ''; if (STORES.includes(s)) return s; const m = s.match(/\((LFS|LCD|SFS)\)/); return m ? m[1] : null; };
   const tbl = G.map((r, i) => (key(r[0]) === 'store' && key(r[1]) === 'customer' ? i : -1)).filter(i => i >= 0);
-  const readTable = (start, mapper) => { const out = []; for (let i = start + 1; i < G.length && STORES.includes(str(G[i][0])); i++) out.push(mapper(G[i])); return out; };
-  if (tbl[0] !== undefined) appts.push(...readTable(tbl[0], r => ({ store: str(r[0]), customer: str(r[1]), sp: str(r[2]), status: str(r[3]), checkIn: timeStr(r[4]), checkOut: timeStr(r[5]), vehicle: str(r[6]) })));
-  if (tbl[1] !== undefined) visits.push(...readTable(tbl[1], r => ({ store: str(r[0]), customer: str(r[1]), sp: str(r[2]), source: str(r[3]) || '', checkIn: timeStr(r[4]), checkOut: timeStr(r[5]), status: str(r[6]) })));
+  const readTable = (start, mapper) => { const out = []; for (let i = start + 1; i < G.length && storeCode(G[i][0]); i++) out.push(mapper(G[i], storeCode(G[i][0]))); return out; };
+  if (tbl[0] !== undefined) appts.push(...readTable(tbl[0], (r, sc) => ({ store: sc, customer: str(r[1]), sp: str(r[2]), status: str(r[3]), checkIn: timeStr(r[4]), checkOut: timeStr(r[5]), vehicle: str(r[6]) })));
+  if (tbl[1] !== undefined) visits.push(...readTable(tbl[1], (r, sc) => ({ store: sc, customer: str(r[1]), sp: str(r[2]), source: str(r[3]) || '', checkIn: timeStr(r[4]), checkOut: timeStr(r[5]), status: str(r[6]) })));
+  // Third "Store | Customer" table (when present): today's CRM-dashboard appointments, with real times.
+  const crmAppts = [];
+  if (tbl[2] !== undefined) crmAppts.push(...readTable(tbl[2], (r, sc) => ({ store: sc, customer: str(r[1]), sp: str(r[2]), status: str(r[3]), checkIn: timeStr(r[4]), checkOut: timeStr(r[5]), vehicle: [str(r[7]), str(r[6])].filter(Boolean).join(' · ') })));
 
   // Summary lines (free text written with each pull)
   const lines = [...G, ...(sheet('how to') ? rowsOf(sheet('how to')) : [])].map(r => str(r[0]) || '').filter(Boolean);
@@ -193,6 +198,21 @@ export async function parseWorkbook(buffer, { receivedAt = new Date().toISOStrin
   const vst = viL.match(/~?\s*(\d{1,2}):(\d{2})\s*([ap])\.?\s*m/i);
   if (vst) snap.videos = tidyTime(vst[1], vst[2], vst[3]);
 
+  // CRM dashboard "Today's Activities" totals, one line per store:
+  // "CRM TODAY (LFS) — ...: Calls Out 12, Calls Out (Verified) 3, Texts Out 87, Emails Out 13, Videos Sent 1, Appointments Created 4."
+  const crm = {};
+  for (const s of STORES) {
+    const l = line(new RegExp(`^CRM TODAY \\(${s}\\)`, 'i'));
+    if (!l) continue;
+    const grab = re => { const m = l.match(re); return m ? +m[1] : null; };
+    crm[s] = {
+      callsOut: grab(/calls out\s+(\d+)/i), callsVerified: grab(/verified\)?\s+(\d+)/i),
+      textsOut: grab(/texts out\s+(\d+)/i), emailsOut: grab(/emails out\s+(\d+)/i),
+      videosSent: grab(/videos sent\s+(\d+)/i), apptsCreated: grab(/appointments created\s+(\d+)/i),
+    };
+  }
+  if (!Object.keys(crm).length) warnings.push('CRM summary line not found; LFS board activity blocks fall back to salesperson sums.');
+
   // asOf: the deals snapshot time in Central time
   let asOf = receivedAt;
   if (snap.deals) {
@@ -209,6 +229,6 @@ export async function parseWorkbook(buffer, { receivedAt = new Date().toISOStrin
   }
   if (!people.length) throw new Error('No salesperson rows found on the Sales Board sheet.');
 
-  return { schema: 1, source: 'workbook', asOf, receivedAt, period, snap, stores, people, house, sold, appts, visits, today, warnings };
+  return { schema: 1, source: 'workbook', asOf, receivedAt, period, snap, stores, people, house, sold, appts, visits, today, crm: Object.keys(crm).length ? crm : null, crmAppts, warnings };
 }
 function sum(list, k) { return list.reduce((a, p) => a + (Number(p[k]) || 0), 0); }
