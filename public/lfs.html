@@ -87,6 +87,10 @@ body.cursor{cursor:default}
 .ap .cu span{font:500 14px var(--body);color:var(--mute);margin-left:8px}
 .ap .vh{grid-column:2/4;font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .soldp{display:flex;flex-direction:column;flex:1;min-height:0}
+.soldview{overflow:hidden;flex:1;min-height:0;position:relative}
+.soldtrack{will-change:transform}
+.soldtrack.scrolling{animation:soldScroll var(--soldDur,14s) ease-in-out infinite alternate}
+@keyframes soldScroll{0%,15%{transform:translateY(0)}85%,100%{transform:translateY(calc(-1*var(--soldShift,0px)))}}
 .more{font:500 15px var(--body);color:var(--mute);padding-top:8px;border-top:1px solid var(--line)}
 .sd{padding:9px 0;border-top:1px solid var(--line)}
 .sd .vh2{font:700 21px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -291,13 +295,11 @@ ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Nee
 <div class="share"><i style="width:${total?sNew/total*100:0}%;background:var(--red)"></i><i style="width:${total?sUsed/total*100:0}%;background:#6a6a70"></i><i style="width:${total?sBlank/total*100:0}%;background:#333"></i></div>
 <div class="legend"><span><i style="background:var(--red)"></i>New ${fmt(sNew)}</span><span><i style="background:#6a6a70"></i>Used ${fmt(sUsed)}</span>${sBlank?`<span><i style="background:#333"></i>Other ${fmt(sBlank)}</span>`:''}</div></div>
 </div>`;
-const maxSold=10, soldList=sold.slice(0,maxSold);
-const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
-+(sold.length>maxSold?`<div class="more">+${sold.length-maxSold} more today</div>`:'')
+const soldHtml = sold.length ? sold.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
 : '<div class="empty">No Lewis Ford sales yet today</div>';
 return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings</h2><div class="meta">Lewis Ford Sales · all salespeople · split deals = 0.5</div></div>${tbl}</div>
 <div class="side">${memo}
-<div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div>${soldHtml}</div>
+<div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div><div class="soldview"><div class="soldtrack">${soldHtml}</div></div></div>
 </div>`;
 }
 
@@ -362,9 +364,12 @@ main.style.gridTemplateColumns = pg.one ? '1fr' : '';
 document.getElementById('dots').innerHTML = `<span>PAGE ${pageIdx+1} · ${pg.label}</span>`+PAGES.map((_,j)=>`<i class="${j===pageIdx?'on':''}"></i>`).join('');
 updateApptChips();
 }
+/* Sold-list auto-scroll: when the sold list is taller than its allotted area, ping-pong scroll it. */
+function fitSoldScroll(){document.querySelectorAll('.soldview').forEach(v=>{const t=v.querySelector('.soldtrack');if(!t)return;const shift=t.scrollHeight-v.clientHeight;if(shift>4){t.style.setProperty('--soldShift',shift+'px');t.style.setProperty('--soldDur',Math.max(9,Math.round(shift/18))+'s');t.classList.add('scrolling');}else{t.classList.remove('scrolling');}})}
 function render(){
 header();
 showPage(pageIdx);
+requestAnimationFrame(fitSoldScroll);
 document.getElementById('src').textContent = `Tekion Sales Board feed · Lewis Ford Sales · updated ${DATA.snap?.deals||''} ${DATA.period.month}/${DATA.period.day}`;
 document.body.classList.toggle('isSample', isSample);
 freshness();
@@ -399,7 +404,7 @@ DATA=SAMPLE; isSample=true; render(); startFlip(); tickClock();
 setInterval(tickClock, 10000);
 setInterval(updateApptChips, 60000);
 setInterval(poll, CONFIG.feed.pollMinutes*60000);
-poll(); scale(); addEventListener('resize', scale);
+poll(); scale(); addEventListener('resize', ()=>{ scale(); fitSoldScroll(); });
 </script>
 </body>
 </html>
