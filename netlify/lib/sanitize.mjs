@@ -39,6 +39,7 @@ export function sanitize(feed) {
     today: feed.today,
     crm: feed.crm ? Object.fromEntries(STORES.filter(s => feed.crm[s]).map(s => [s, pick(feed.crm[s], ['callsOut', 'callsVerified', 'textsOut', 'emailsOut', 'videosSent', 'apptsCreated'])])) : null,
     crmAppts: (feed.crmAppts || []).filter(keepStore).map(x => ({ ...pick(x, ['store', 'sp', 'status', 'checkIn', 'checkOut', 'vehicle']), customer: lastName(x.customer) })),
+    street: feed.street ? { mtd: pick(feed.street.mtd || {}, STORES), today: (feed.street.today || []).filter(keepStore).map(x => ({ ...pick(x, ['store', 'sp', 'vehicle']), customer: lastName(x.customer) })) } : null,
     warnings: feed.warnings || [],
   };
 }
