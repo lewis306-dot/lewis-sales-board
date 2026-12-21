@@ -254,6 +254,7 @@ const STORE_NAMES = { LFS:'Lewis Ford', LCD:'Lewis CDJR', SFS:'Springdale Ford' 
 
 /* ============ helpers ============ */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hasTrade = x => x.trade===true || (typeof x.trade==='string' && !['','no','n','false','0','—','-','none'].includes(x.trade.trim().toLowerCase()));
 const num = v => (v===null||v===undefined||v==='') ? null : Number(v);
 const fmt = v => { v=num(v); if(v===null) return '<span class="dim">–</span>'; return Number.isInteger(v)? String(v) : v.toFixed(1); };
 function isWorkday(y,m,d){
@@ -385,8 +386,11 @@ MAXU = Math.max(...people.map(p=>p.units));
 rankBy(people,'units').forEach(p=>p.gr=p._r);
 // sold today flag
 DATA.sold.forEach(s=>{
-  const m=people.find(p=>p.store===s.store && (p.name===s.sp || p.name.split(' ').slice(-1)[0]===s.sp));
-  if(m) m.soldToday=(m.soldToday||0)+1;
+  String(s.sp||'').split('/').forEach(part=>{
+    const nm=part.trim(); if(!nm) return;
+    const m=people.find(p=>p.store===s.store && (p.name===nm || p.name.split(' ').slice(-1)[0]===nm));
+    if(m) m.soldToday=(m.soldToday||0)+1;
+  });
 });
 
 // 1. Overview
@@ -421,7 +425,7 @@ DATA.sold.forEach(s=>{
   const ap = TODAY.appts.byStore[code];
   const today = `<div class="panel" style="flex:1"><div class="ptitle"><h2>Today</h2></div>
       <div class="kv"><span>Sold today</span><b>${sold.length}</b></div>
-      ${sold.map(x=>`<div style="font:500 16px var(--body);color:#ccc;padding:2px 0 6px 12px;border-left:3px solid var(--green);margin:4px 0"><b style="font:700 19px var(--cond);color:#fff">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</b><br>${esc(x.sp)} · ${esc(x.type)}${x.trade&&x.trade!=='—'?' · trade: '+esc(x.trade):''}</div>`).join('')}
+      ${sold.map(x=>`<div style="font:500 16px var(--body);color:#ccc;padding:2px 0 6px 12px;border-left:3px solid var(--green);margin:4px 0"><b style="font:700 19px var(--cond);color:#fff">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</b><br>${esc(x.sp)} · ${esc(x.type)}${hasTrade(x)?' · ⇄ Trade':''}</div>`).join('')}
       <div class="kv"><span>Appointments shown</span><b>${ap[1]} <span class="mute" style="font-size:20px">of ${ap[0]}</span></b></div>
       <div class="kv"><span>Showroom visits</span><b>${TODAY.visits.byStore[code]}</b></div>
       <div class="kv"><span>Calls out / in</span><b>${TODAY.calls.outBy[code]} <span class="mute" style="font-size:20px">/</span> ${TODAY.calls.inBy[code]}</b></div>
@@ -465,7 +469,7 @@ DATA.sold.forEach(s=>{
     ${tile('Texts + emails',TODAY.texts+TODAY.emails,`${TODAY.texts} texts · ${TODAY.emails} emails`)}
     ${tile('Videos sent',TODAY.videos.today,`MTD ${TODAY.videos.mtd} · LFS ${TODAY.videos.by.LFS[0]} · LCD ${TODAY.videos.by.LCD[0]} · SFS ${TODAY.videos.by.SFS[0]}`)}
     ${tile('Tasks done',TODAY.tasks,'All stores, today')}</div>`;
-  const sold = DATA.sold.map(x=>`<tr><td style="width:62px"><span class="chip tag">${x.store}</span></td><td><span class="v">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</span><span class="c">${esc(custName(x.customer))} · ${esc(x.stock)}</span></td><td style="width:150px"><span class="v">${esc(x.sp)}</span>${x.trade&&x.trade!=='—'?`<span class="c">⇄ Trade</span>`:''}</td><td class="r" style="width:80px"><span class="chip ${x.type==='New'?'r':x.type==='Used'?'gr':'tag'}">${esc(x.type)}</span></td></tr>`).join('');
+  const sold = DATA.sold.map(x=>`<tr><td style="width:62px"><span class="chip tag">${x.store}</span></td><td><span class="v">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</span><span class="c">${esc(custName(x.customer))} · ${esc(x.stock)}</span></td><td style="width:150px"><span class="v">${esc(x.sp)}</span>${hasTrade(x)?`<span class="c">⇄ Trade</span>`:''}</td><td class="r" style="width:80px"><span class="chip ${x.type==='New'?'r':x.type==='Used'?'gr':'tag'}">${esc(x.type)}</span></td></tr>`).join('');
   const appts = [...DATA.appts].sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn)).map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td><span class="v">${esc(custName(x.customer))}</span><span class="c">${esc(x.vehicle||'')}</span></td><td style="width:130px"><span class="v">${esc(x.sp)}</span><span class="c">${x.store}</span></td><td class="r" style="width:120px">${apptChip(x)}</td></tr>`).join('');
   const vis = [...DATA.visits].sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn)).map(x=>{
     const more = /more/i.test(x.customer);
