@@ -113,7 +113,7 @@ export async function parseWorkbook(buffer, { receivedAt = new Date().toISOStrin
   const G = sg ? rowsOf(sg) : [];
   for (const r of G) {
     const m = str(r[0])?.match(/\((LFS|LCD|SFS)\)/);
-    if (m && num(r[1]) !== null) stores[m[1]] = { units: num(r[1]), new: num(r[2]) ?? 0, used: num(r[3]) ?? 0, blank: num(r[4]) ?? 0 };
+    if (m && num(r[1]) !== null) stores[m[1]] = { units: num(r[1]), new: num(r[2]) ?? 0, used: num(r[3]) ?? 0, blank: num(r[4]) ?? 0, goal: num(r[5]), goalNew: num(r[6]), goalUsed: num(r[7]) };
   }
   for (const s of STORES) if (!stores[s]) {
     const all = [...people, ...house].filter(p => p.store === s);
