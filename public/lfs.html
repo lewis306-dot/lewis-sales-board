@@ -201,8 +201,8 @@ function hasTrade(x){ const t=x.trade; if(t===null||t===undefined||t==='') retur
 
 function storePeople(){ return DATA.people.concat(DATA.house||[]).filter(p=>p.store===CONFIG.store); }
 function lfsAppts(){
-const spNorm = s => String(s||'').trim();
-return (DATA.appts||[]).filter(a=>a.store===CONFIG.store).slice().sort((x,y)=>toMin(x.checkIn)-toMin(y.checkIn));
+const src = (DATA.crmAppts && DATA.crmAppts.length) ? DATA.crmAppts : (DATA.appts||[]);
+return src.filter(a=>a.store===CONFIG.store).slice().sort((x,y)=>toMin(x.checkIn)-toMin(y.checkIn));
 }
 function lfsSold(){
 const seen=new Map();
@@ -314,12 +314,14 @@ return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings
 function activitiesHtml(){
 const rows=storePeople();
 const sum=k=>rows.reduce((a,x)=>a+(num(x[k])||0),0);
+const crm=(DATA.crm&&DATA.crm[CONFIG.store])||null; // CRM dashboard totals when the feed carries them
 const acts=[
- {l:'Calls Out', v:sum('callsOut')},
- {l:'Calls Out (Verified)', v:null},
- {l:'Texts Out', v:sum('texts')},
- {l:'Emails Out', v:sum('emails')},
- {l:'Videos Sent', v:sum('videos')}
+ {l:'Calls Out', v: crm? num(crm.callsOut) : sum('callsOut')},
+ {l:'Calls Out (Verified)', v: crm? num(crm.callsVerified) : null},
+ {l:'Texts Out', v: crm? num(crm.textsOut) : sum('texts')},
+ {l:'Emails Out', v: crm? num(crm.emailsOut) : sum('emails')},
+ {l:'Videos Sent', v: crm? num(crm.videosSent) : sum('videos')},
+ {l:'Appointments Created', v: crm? num(crm.apptsCreated) : null}
 ];
 return `<div class="ptitle" style="margin-top:2px"><h2>Today's Activities</h2><div class="meta">Tekion CRM · Lewis Ford · today</div></div>
 <div class="apstats act">${acts.map(a=>`<div class="apstat"><div class="l">${a.l}</div><div class="v">${a.v===null?'–':a.v}</div></div>`).join('')}</div>`;
