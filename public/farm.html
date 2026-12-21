@@ -108,6 +108,9 @@ body.cursor{cursor:default}
 .chip.gr{background:#1e1e21;color:#aaa}
 .apsum{display:flex;gap:16px;font:500 16px var(--body);color:#bbb;margin:-2px 0 4px}.apsum b{font:700 20px var(--cond);color:#fff}
 .more{font:500 15px var(--body);color:var(--mute);padding-top:8px;border-top:1px solid var(--line)}
+.sd{padding:9px 0;border-top:1px solid var(--line)}
+.sd .vh2{font:700 21px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd .cs2{font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .today{display:flex;flex-direction:column}
 .empty{color:var(--mute);font:500 20px var(--body);padding:12px 2px}
 
@@ -311,6 +314,10 @@ const cards = `<div class="phOnly">${rows.map(r=>`<div class="card${r.used===top
 const missing = rows.filter(r=>!r.found).map(r=>r.name);
 
 const sold = rows.flatMap(r=>r.soldToday.map(s=>({...s, who:r.name})));
+const maxSold = 4, soldList = sold.slice(0,maxSold);
+const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${x.trade&&x.trade!=='—'?' · ⇄ Trade':''}</div></div>`).join('')
++(sold.length>maxSold?`<div class="more">+${sold.length-maxSold} more today</div>`:'')
+: '<div class="empty">No Farm pre-owned sales yet today</div>';
 const appts = rows.flatMap(r=>r.appts.map(x=>({...x, who:r.name}))).sort((x,y)=>toMin(x.checkIn)-toMin(y.checkIn));
 const apShown = appts.filter(x=>/complete|show/i.test(x.status||'')).length;
 const maxAp = 6, apList = appts.slice(0,maxAp);
@@ -335,6 +342,7 @@ ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Nee
 <div class="share"><i style="width:${storeUsed?total/storeUsed*100:0}%;background:var(--red)"></i><i style="width:${storeUsed?others/storeUsed*100:0}%;background:#6a6a70"></i></div>
 <div class="legend"><span><i style="background:var(--red)"></i>Farm ${fmt(total)}</span><span><i style="background:#6a6a70"></i>Rest of store ${fmt(others)}</span></div></div>
 </div>
+<div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} pre-owned</div></div>${soldHtml}</div>
 <div class="panel today"><div class="ptitle"><h2>Appointments today</h2></div>${apHtml}</div>
 </div>`;
 document.getElementById('src').textContent = `Tekion Sales Board feed · ${STORE_NAMES[CONFIG.store]} used deals · updated ${DATA.snap?.deals||''} ${DATA.period.month}/${DATA.period.day}`;
