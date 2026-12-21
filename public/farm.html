@@ -117,6 +117,28 @@ body.cursor{cursor:default}
 .sd .cs2{font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .today{display:flex;flex-direction:column}
 .empty{color:var(--mute);font:500 20px var(--body);padding:12px 2px}
+.main.one{grid-template-columns:1fr}
+.soldp{display:flex;flex-direction:column;flex:1;min-height:0}
+.dots{display:flex;gap:8px;align-items:center}
+.dots i{width:11px;height:11px;border-radius:50%;background:#3a3a40;display:block}
+.dots i.on{background:#fff}
+.dots span{font:600 14px var(--cond);letter-spacing:2px;color:#bbb;margin-right:6px}
+.chip.next{background:var(--red);color:#fff}
+.nexttag{margin-left:10px}
+.apstats{display:flex;gap:18px;margin:6px 0 16px}
+.apstat{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 20px}
+.apstat .l{font:700 16px var(--cond);letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.apstat .v{font:700 64px var(--cond);line-height:1;margin-top:4px}
+.apcols{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
+.apbig{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.apbig .tm{font:700 34px var(--cond)}
+.apbig .cu{font:700 32px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apbig .cu span{font:500 17px var(--body);color:var(--mute);margin-left:10px}
+.apbig .vh{grid-column:2/4;font:500 16px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apbig.done{opacity:.55}
+.apbig .chip{font-size:15px;padding:6px 12px}
+.nextline{font:500 21px var(--body);color:#ddd;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.nextline b{font:700 26px var(--cond);color:#fff}
 
 .ftr{position:absolute;left:40px;right:40px;bottom:18px;height:36px;display:flex;align-items:center;gap:24px;font:500 16px var(--body);color:var(--mute)}
 .ftr .src{margin-left:auto;text-align:right}
@@ -171,7 +193,7 @@ body.cursor{cursor:default}
 <div class="clock"><div class="t" id="hClock"></div><div class="d" id="hDate"></div></div>
 </div>
 <div class="main" id="main"><div class="msg">Loading FARM…</div></div>
-<div class="ftr"><span class="sample">Sample data</span><span id="note"></span><span class="src" id="src"></span></div>
+<div class="ftr"><span class="sample">Sample data</span><span class="dots" id="dots"></span><span id="note"></span><span class="src" id="src"></span></div>
 </div>
 
 <script>
@@ -189,6 +211,7 @@ roster: [
 countBlankAsUsed:false,// true adds "blank stock" deals to each person's pre-owned count
 usedGoal:null,// Farm pre-owned goal for the month; null shows "Goal not set"
 workdays: {closedWeekdays:[0],closedDates:['12-24','12-25'],countToday:true},
+flipSeconds: 30,
 feed: {pollMinutes:5,staleHours:2.5,oldHours:6}
 };
 
@@ -226,6 +249,11 @@ if(/complete|show/i.test(x.status||'')) return '<span class="chip sold">✓ Show
 if(/no.?show|cancel/i.test(x.status||'')) return `<span class="chip gr">${esc(x.status)}</span>`;
 const m=toMin(x.checkIn); return `<span class="chip y apchip" data-t="${m===9999?'':m}">Upcoming</span>`;
 }
+function isShown(x){ return /complete|show/i.test(x.status||''); }
+function isDead(x){ return /no.?show|cancel/i.test(x.status||''); }
+function farmAppts(){
+return farmRows().flatMap(r=>r.appts.map(x=>({...x, who:r.name}))).sort((x,y)=>toMin(x.checkIn)-toMin(y.checkIn));
+}
 function centralNow(){
 const p=Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
 return { ymd:+p.year*10000 + +p.month*100 + +p.day, min:(+p.hour)*60 + +p.minute };
@@ -236,6 +264,14 @@ if(!DATA) return; const now=centralNow(), p=DATA.period, d=p.year*10000+p.month*
 document.querySelectorAll('.apchip').forEach(el=>{ const t=el.dataset.t; if(t==='') return;
 const past = d<now.ymd || (d===now.ymd && +t<now.min);
 el.classList.toggle('pastdue',past); el.classList.toggle('y',!past); el.textContent=past?'Past due':'Upcoming'; });
+// NEXT UP tag on the appointments page: first appointment still to come today
+document.querySelectorAll('.nexttag').forEach(el=>el.remove());
+document.querySelectorAll('.apbig').forEach(el=>el.classList.remove('isnext'));
+if(d===now.ymd){
+const rowsEl=[...document.querySelectorAll('.apbig')];
+const nx=rowsEl.find(el=>{ const t=el.dataset.t; return t!=='' && t!==undefined && +t>=now.min && !el.classList.contains('done'); });
+if(nx){ nx.classList.add('isnext'); const tag=document.createElement('span'); tag.className='chip next nexttag'; tag.textContent='Next up'; const cu=nx.querySelector('.cu'); if(cu) cu.appendChild(tag); }
+}
 }
 function farmRows(){
 const st = DATA.people.concat(DATA.house||[]).filter(p=>p.store===CONFIG.store);
@@ -274,8 +310,7 @@ el.classList.toggle('stale', h>=CONFIG.feed.staleHours && h<CONFIG.feed.oldHours
 el.classList.toggle('old', h>=CONFIG.feed.oldHours);
 }
 
-function render(){
-header();
+function renderStandings(){
 const rows=farmRows(), w=workdayStats();
 const top=Math.max(...rows.map(r=>r.used),1);
 const total=rows.reduce((a,r)=>a+r.used,0);
@@ -328,14 +363,7 @@ const sold = [...soldByDeal.values()];
 const hasTrade = x => x.trade===true || (typeof x.trade==='string' && !['','no','n','false','0','—','-','none'].includes(x.trade.trim().toLowerCase()));
 const soldHtml = sold.length ? sold.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
 : '<div class="empty">No Farm pre-owned sales yet today</div>';
-const appts = rows.flatMap(r=>r.appts.map(x=>({...x, who:r.name}))).sort((x,y)=>toMin(x.checkIn)-toMin(y.checkIn));
-const apShown = appts.filter(x=>/complete|show/i.test(x.status||'')).length;
-const maxAp = 6, apList = appts.slice(0,maxAp);
-const apHtml = appts.length ? `<div class="apsum"><span><b>${appts.length}</b>set</span><span><b class="g">${apShown}</b>shown</span><span><b>${Math.round(apShown/appts.length*100)}%</b>show rate</span></div>
-${apList.map(x=>`<div class="ap"><div class="tm">${esc(x.checkIn||'—')}</div><div class="cu">${esc(x.customer||'Customer')}<span>${esc(x.who)}</span></div>${apptChip(x)}${x.vehicle?`<div class="vh">${esc(x.vehicle)}</div>`:''}</div>`).join('')}
-${appts.length>maxAp?`<div class="more">+${appts.length-maxAp} more today</div>`:''}`
-: '<div class="empty">No Farm appointments set for today</div>';
-document.getElementById('main').innerHTML = `
+return `
 <div class="panel board"><div class="ptitle"><h2>${cap(monthName)} pre-owned standings</h2><div class="meta">${esc(STORE_NAMES[CONFIG.store])} · Farm sales team · split deals = 0.5</div></div>
 ${tbl}${cards}
 <div class="fnote">${missing.length?`Not in this upload: ${esc(missing.join(', '))}. `:''}Pace = pre-owned so far ÷ ${w.elapsed} working days × ${w.total} working days in ${cap(monthName)}.${CONFIG.countBlankAsUsed?' Blank-stock deals count as pre-owned.':''}</div></div>
@@ -352,16 +380,69 @@ ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Nee
 <div class="share"><i style="width:${storeUsed?total/storeUsed*100:0}%;background:var(--red)"></i><i style="width:${storeUsed?others/storeUsed*100:0}%;background:#6a6a70"></i></div>
 <div class="legend"><span><i style="background:var(--red)"></i>Farm ${fmt(total)}</span><span><i style="background:#6a6a70"></i>Rest of store ${fmt(others)}</span></div></div>
 </div>
-<div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} pre-owned</div></div><div class="soldview" style="max-height:232px"><div class="soldtrack">${soldHtml}</div></div></div>
-<div class="panel today"><div class="ptitle"><h2>Appointments today</h2></div>${apHtml}</div>
+<div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} pre-owned</div></div><div class="soldview"><div class="soldtrack">${soldHtml}</div></div></div>
 </div>`;
+}
+
+/* ---------- PAGE 2: today's appointments ---------- */
+function renderAppts(){
+const p=DATA.period;
+const dt=new Date(p.year,p.month-1,p.day);
+const dayLine=dt.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'});
+const appts=farmAppts();
+const shown=appts.filter(isShown).length;
+const now=centralNow();
+const toCome=appts.filter(x=>!isShown(x)&&!isDead(x)&&(p.year*10000+p.month*100+p.day>now.ymd || toMin(x.checkIn)>=now.min)).length;
+const stats=`<div class="apstats">
+<div class="apstat"><div class="l">Appointments set</div><div class="v">${appts.length}</div></div>
+<div class="apstat"><div class="l">Shown</div><div class="v" style="color:var(--green)">${shown}</div></div>
+<div class="apstat"><div class="l">Still to come</div><div class="v" style="color:var(--yellow)">${toCome}</div></div>
+<div class="apstat"><div class="l">Show rate</div><div class="v">${appts.length?Math.round(shown/appts.length*100)+'%':'–'}</div></div>
+</div>`;
+let listHtml;
+if(!appts.length){
+listHtml='<div class="empty" style="font-size:26px;padding:30px 2px">No Farm appointments set for today.</div>';
+}else{
+const item=x=>`<div class="apbig ${isShown(x)||isDead(x)?'done':''}" data-t="${toMin(x.checkIn)===9999?'':toMin(x.checkIn)}"><div class="tm">${esc(x.checkIn||'—')}</div><div class="cu">${esc(x.customer||'Customer')}<span>${esc(x.who||'')}</span></div>${apptChip(x)}${x.vehicle?`<div class="vh">${esc(x.vehicle)}</div>`:''}</div>`;
+if(appts.length<=9){ listHtml=`<div>${appts.map(item).join('')}</div>`; }
+else{ const h=Math.ceil(appts.length/2); listHtml=`<div class="apcols"><div>${appts.slice(0,h).map(item).join('')}</div><div>${appts.slice(h).map(item).join('')}</div></div>`; }
+}
+const next=appts.find(x=>!isShown(x)&&!isDead(x)&&toMin(x.checkIn)>=now.min&&(p.year*10000+p.month*100+p.day===now.ymd));
+const nextLine= next?`<div class="nextline">Be ready: next appointment <b>${esc(next.checkIn||'')}</b> — ${esc(next.customer||'Customer')}${next.who?` with ${esc(next.who)}`:''}${next.vehicle?` · ${esc(next.vehicle)}`:''}</div>`
+: (appts.length?'<div class="nextline">No more appointments still to come today.</div>':'');
+return `<div class="panel"><div class="ptitle"><h2>Today's appointments</h2><div class="meta">${dayLine} · Farm team · be ready for every one</div></div>${stats}${listHtml}${nextLine}</div>`;
+}
+
+/* ---------- page flip ---------- */
+const PAGES=[{id:'standings', label:'STANDINGS', render:renderStandings, one:false},
+             {id:'appts', label:'APPOINTMENTS', render:renderAppts, one:true}];
+const lockPage=new URLSearchParams(location.search).get('page');
+let pageIdx = lockPage==='2'?1:0;
+let flipTimer=null;
+function showPage(i){
+pageIdx=((i%PAGES.length)+PAGES.length)%PAGES.length;
+const pg=PAGES[pageIdx];
+const main=document.getElementById('main');
+main.classList.toggle('one', pg.one);
+main.innerHTML=pg.render();
+document.getElementById('dots').innerHTML = `<span>PAGE ${pageIdx+1} · ${pg.label}</span>`+PAGES.map((_,j)=>`<i class="${j===pageIdx?'on':''}"></i>`).join('');
+updateApptChips();
+requestAnimationFrame(fitSoldScroll);
+}
+function render(){
+header();
+showPage(pageIdx);
 document.getElementById('src').textContent = `Tekion Sales Board feed · ${STORE_NAMES[CONFIG.store]} used deals · updated ${DATA.snap?.deals||''} ${DATA.period.month}/${DATA.period.day}`;
 document.getElementById('note').textContent = '';
 document.body.classList.toggle('isSample', isSample);
-updateApptChips();
 freshness();
-requestAnimationFrame(fitSoldScroll);
 }
+function startFlip(){
+if(lockPage) return;
+if(flipTimer) clearInterval(flipTimer);
+flipTimer=setInterval(()=>showPage(pageIdx+1), CONFIG.flipSeconds*1000);
+}
+document.addEventListener('click', ()=>{ showPage(pageIdx+1); startFlip(); });
 
 async function poll(){
 try{
@@ -378,7 +459,7 @@ freshness();
 }
 function tick(){ const d=new Date(); let h=d.getHours(), m=d.getMinutes(); const ap=h>=12?'PM':'AM'; h=h%12||12; document.getElementById('hClock').innerHTML=`${h}:${String(m).padStart(2,'0')}<small>${ap}</small>`; }
 tick(); setInterval(tick,10000);
-poll(); setInterval(poll, CONFIG.feed.pollMinutes*60000); setInterval(freshness,60000); setInterval(updateApptChips,60000);
+poll(); startFlip(); setInterval(poll, CONFIG.feed.pollMinutes*60000); setInterval(freshness,60000); setInterval(updateApptChips,60000);
 
 /* Sold-list auto-scroll: when the sold list is taller than its allotted area, ping-pong scroll it. */
 function fitSoldScroll(){document.querySelectorAll('.soldview').forEach(v=>{const t=v.querySelector('.soldtrack');if(!t)return;const shift=t.scrollHeight-v.clientHeight;if(shift>4){t.style.setProperty('--soldShift',shift+'px');t.style.setProperty('--soldDur',Math.max(9,Math.round(shift/18))+'s');t.classList.add('scrolling');}else{t.classList.remove('scrolling');}})}
