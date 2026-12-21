@@ -104,6 +104,10 @@ body.cursor{cursor:default}
 .lst .v{display:block;font:600 21px var(--cond);overflow:hidden;text-overflow:ellipsis}
 .lst .c{display:block;font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .lst th{font:600 14px var(--cond);letter-spacing:1.5px;color:var(--mute);text-align:left;padding:0 6px 6px;text-transform:uppercase}
+.soldview{overflow:hidden;flex:1;min-height:0;position:relative}
+.soldtrack{will-change:transform}
+.soldtrack.scrolling{animation:soldScroll var(--soldDur,14s) ease-in-out infinite alternate}
+@keyframes soldScroll{0%,15%{transform:translateY(0)}85%,100%{transform:translateY(calc(-1*var(--soldShift,0px)))}}
 .empty{color:var(--mute);font:500 18px var(--body);padding:16px 4px}
 
 /* tiles */
@@ -425,7 +429,7 @@ DATA.sold.forEach(s=>{
   const ap = TODAY.appts.byStore[code];
   const today = `<div class="panel" style="flex:1"><div class="ptitle"><h2>Today</h2></div>
       <div class="kv"><span>Sold today</span><b>${sold.length}</b></div>
-      ${sold.map(x=>`<div style="font:500 16px var(--body);color:#ccc;padding:2px 0 6px 12px;border-left:3px solid var(--green);margin:4px 0"><b style="font:700 19px var(--cond);color:#fff">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</b><br>${esc(x.sp)} · ${esc(x.type)}${hasTrade(x)?' · ⇄ Trade':''}</div>`).join('')}
+      <div class="soldview" style="max-height:290px"><div class="soldtrack">${sold.map(x=>`<div style="font:500 16px var(--body);color:#ccc;padding:2px 0 6px 12px;border-left:3px solid var(--green);margin:4px 0"><b style="font:700 19px var(--cond);color:#fff">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</b><br>${esc(x.sp)} · ${esc(x.type)}${hasTrade(x)?' · ⇄ Trade':''}</div>`).join('')}</div></div>
       <div class="kv"><span>Appointments shown</span><b>${ap[1]} <span class="mute" style="font-size:20px">of ${ap[0]}</span></b></div>
       <div class="kv"><span>Showroom visits</span><b>${TODAY.visits.byStore[code]}</b></div>
       <div class="kv"><span>Calls out / in</span><b>${TODAY.calls.outBy[code]} <span class="mute" style="font-size:20px">/</span> ${TODAY.calls.inBy[code]}</b></div>
@@ -477,7 +481,7 @@ DATA.sold.forEach(s=>{
     return `<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td>${more?'<span class="mute">+2 walk-ins</span>':esc(custName(x.customer))}</td><td style="width:180px">${esc(x.sp)}</td><td class="phHide" style="width:130px;color:#bbb;font-weight:500">${esc(x.source.replace(/\s*\(BeBack\)/,' · BB'))}</td><td class="phHide" style="width:54px;color:var(--mute);font-weight:500">${x.store}</td><td class="r" style="width:84px">${st}</td></tr>`;}).join('');
   const openCt = DATA.visits.filter(x=>x.checkOut==='(open)').length;
   const html = `${tiles}<div class="lay" style="display:grid;grid-template-columns:560px 560px 1fr;gap:22px;height:calc(100% - 172px)">
-    <div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta"><b>${DATA.sold.length}</b>units</div></div><table class="lst" style="--lh:72px">${sold||'<tr><td class="empty">No deals yet today</td></tr>'}</table>
+    <div class="panel" style="display:flex;flex-direction:column"><div class="ptitle"><h2>Sold today</h2><div class="meta"><b>${DATA.sold.length}</b>units</div></div><div class="soldview"><div class="soldtrack"><table class="lst" style="--lh:72px">${sold||'<tr><td class="empty">No deals yet today</td></tr>'}</table></div></div>
       <div class="fnote" style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">Tekion has no contract time, so deals are listed without times.</div></div>
     <div class="panel"><div class="ptitle"><h2>Appointments</h2><div class="meta">Show rate <b class="${A.rate>=60?'g':'y'}">${A.rate}%</b></div></div><table class="lst" style="--lh:70px">${appts}</table>
       <div class="fnote" style="position:absolute;bottom:14px;left:22px;right:22px;font:500 14px var(--body);color:var(--mute)">MTD ${A.mtdShown} of ${A.mtdSched} shown (${A.mtdRate}%) · no-show status isn't tracked in Tekion</div></div>
@@ -519,7 +523,10 @@ function mount(){
   document.getElementById('src').innerHTML=`<b>Deals</b> Tekion ${esc(TODAY.snapDeals)} · <b>Calls</b> store CRM ${esc(TODAY.snapCalls)} · <b>Videos</b> store CRM ${esc(TODAY.snapVideos)} · <b>Texts, tasks, appts, visits</b> Tekion CRM ${esc(TODAY.snapDeals)}`;
   freshness(); updateApptChips();
   cur=-1; const sid=keep || qs.get('screen'); go(sid? Math.max(0,SCREENS.findIndex(s=>s.id===sid)) : 0);
+  requestAnimationFrame(fitSoldScroll);
 }
+/* Sold-list auto-scroll: when a sold list is taller than its allotted area, ping-pong scroll it. */
+function fitSoldScroll(){document.querySelectorAll('.soldview').forEach(v=>{const t=v.querySelector('.soldtrack');if(!t)return;const shift=t.scrollHeight-v.clientHeight;if(shift>4){t.style.setProperty('--soldShift',shift+'px');t.style.setProperty('--soldDur',Math.max(9,Math.round(shift/18))+'s');t.classList.add('scrolling');}else{t.classList.remove('scrolling');}})}
 // Snapshot pill: green dot when fresh, yellow when older than staleHours, red when older than oldHours.
 function freshness(){
   const el=document.getElementById('hSnapWrap'), txt=document.getElementById('hSnap');
@@ -572,8 +579,9 @@ const PHONE = matchMedia('(max-width: 900px), (max-height: 500px)');
 function fit(){
   const st=document.getElementById('stage'), phone=PHONE.matches;
   document.documentElement.classList.toggle('phone', phone);
-  if(phone){ st.style.transform=''; return; }
+  if(phone){ st.style.transform=''; requestAnimationFrame(fitSoldScroll); return; }
   const s=Math.min(innerWidth/1920, innerHeight/1080); st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;
+  requestAnimationFrame(fitSoldScroll);
 }
 PHONE.addEventListener('change',()=>{ fit(); if(cur>=0) go(cur); });
 addEventListener('resize',fit); fit();
