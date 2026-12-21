@@ -321,7 +321,7 @@ ${appts.length>maxAp?`<div class="more">+${appts.length-maxAp} more today</div>`
 document.getElementById('main').innerHTML = `
 <div class="panel board"><div class="ptitle"><h2>${cap(monthName)} pre-owned standings</h2><div class="meta">${esc(STORE_NAMES[CONFIG.store])} · Farm sales team · split deals = 0.5</div></div>
 ${tbl}${cards}
-<div class="fnote">${missing.length?`Not in this upload: ${esc(missing.join(', '))}. `:''}Pace = pre-owned so far ÷ ${w.elapsed} working days × ${w.total} working days in ${cap(monthName)}.${CONFIG.countBlankAsUsed?' Blank-stock deals count as pre-owned.':''}</div>
+<div class="fnote">${missing.length?`Not in this upload: ${esc(missing.join(', '))}. `:''}Pace = pre-owned so far ÷ ${w.elapsed} working days × ${w.total} working days in ${cap(monthName)}.${CONFIG.countBlankAsUsed?' Blank-stock deals count as pre-owned.':''}</div></div>
 <div class="side">
 <div class="panel memo"><div class="lab">Farmington · total used deals</div>
 <div class="big">${fmt(total)}<small>MTD</small></div>
