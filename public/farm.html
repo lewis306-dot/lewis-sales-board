@@ -27,14 +27,14 @@ body.cursor{cursor:default}
 /* header (same as the sales board) */
 .hdr{position:absolute;left:40px;right:40px;top:26px;height:84px;display:flex;align-items:center;gap:56px}
 .brand{border-left:6px solid var(--red);padding-left:14px;line-height:1}
-.brand .sm{font:600 18px var(--cond);letter-spacing:3px;color:#ddd}
-.brand .lg{font:700 50px var(--cond);letter-spacing:1px;margin-top:4px}
+.brand.sm{font:600 18px var(--cond);letter-spacing:3px;color:#ddd}
+.brand.lg{font:700 50px var(--cond);letter-spacing:1px;margin-top:4px}
 .month{flex:1;display:flex;flex-direction:column;gap:12px}
-.month .row{display:flex;align-items:baseline;gap:18px}
-.month .mname{font:700 30px var(--cond);letter-spacing:1px}
-.month .day{font:500 20px var(--body);color:#ccc}
-.month .left{margin-left:auto;font:500 20px var(--body);color:#ccc}
-.month .left b{font:700 22px var(--cond);color:#fff}
+.month.row{display:flex;align-items:baseline;gap:18px}
+.month.mname{font:700 30px var(--cond);letter-spacing:1px}
+.month.day{font:500 20px var(--body);color:#ccc}
+.month.left{margin-left:auto;font:500 20px var(--body);color:#ccc}
+.month.left b{font:700 22px var(--cond);color:#fff}
 .mbar{height:8px;background:#26262a;border-radius:4px;overflow:hidden}
 .mbar i{display:block;height:100%;background:#fff;border-radius:4px}
 .snap{border:1px solid var(--line2);border-radius:20px;padding:7px 16px;font:700 16px var(--cond);letter-spacing:2px;display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -42,9 +42,9 @@ body.cursor{cursor:default}
 .snap.stale{color:var(--yellow);border-color:rgba(246,194,28,.5)} .snap.stale .dot{background:var(--yellow)}
 .snap.old{color:#ff5a5f;border-color:rgba(227,38,45,.6)} .snap.old .dot{background:var(--red)}
 .clock{text-align:right;line-height:1}
-.clock .t{font:700 52px var(--cond)}
-.clock .t small{font-size:24px;margin-left:4px}
-.clock .d{font:500 18px var(--body);color:#ccc;margin-top:8px}
+.clock.t{font:700 52px var(--cond)}
+.clock.t small{font-size:24px;margin-left:4px}
+.clock.d{font:500 18px var(--body);color:#ccc;margin-top:8px}
 
 .main{position:absolute;left:40px;right:40px;top:132px;bottom:70px;display:grid;grid-template-columns:1fr 450px;gap:22px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px;position:relative;overflow:hidden}
@@ -69,7 +69,7 @@ body.cursor{cursor:default}
 .used{font:700 84px var(--cond)!important;line-height:1}
 .nsub{font:500 15px var(--body);color:var(--mute);margin-top:6px;white-space:nowrap}.nsub b{font:700 19px var(--cond);color:#ddd;margin:0 2px}
 .st td small{font-size:24px;color:var(--mute);margin-left:2px}
-.st .zero{color:var(--dim)}
+.st.zero{color:var(--dim)}
 .used small{display:block;font:500 14px var(--body);color:var(--mute);letter-spacing:.5px;margin-top:2px}
 .bar{height:12px;margin-top:10px;margin-right:24px;background:#1b1b1e;border-radius:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:#e9e9e9;border-radius:10px}
@@ -83,9 +83,9 @@ body.cursor{cursor:default}
 /* memo column */
 .side{display:flex;flex-direction:column;gap:22px;min-height:0}
 .memo{border-top:6px solid var(--red)}
-.memo .lab{font:700 22px var(--cond);letter-spacing:2.5px;color:#ddd;text-transform:uppercase}
-.memo .big{font:700 150px var(--cond);line-height:.85;margin:10px 0 4px}
-.memo .big small{font:600 34px var(--cond);color:var(--mute);margin-left:10px;letter-spacing:1px}
+.memo.lab{font:700 22px var(--cond);letter-spacing:2.5px;color:#ddd;text-transform:uppercase}
+.memo.big{font:700 150px var(--cond);line-height:.85;margin:10px 0 4px}
+.memo.big small{font:600 34px var(--cond);color:var(--mute);margin-left:10px;letter-spacing:1px}
 .kv{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font:500 19px var(--body);color:#ccc}
 .kv b{font:700 28px var(--cond);color:#fff}
 .kv b small{font-size:20px;color:var(--mute);font-weight:600;margin-left:4px}
@@ -109,6 +109,10 @@ body.cursor{cursor:default}
 .apsum{display:flex;gap:16px;font:500 16px var(--body);color:#bbb;margin:-2px 0 4px}.apsum b{font:700 20px var(--cond);color:#fff}
 .more{font:500 15px var(--body);color:var(--mute);padding-top:8px;border-top:1px solid var(--line)}
 .sd{padding:9px 0;border-top:1px solid var(--line)}
+.soldview{overflow:hidden;flex:1;min-height:0;position:relative}
+.soldtrack{will-change:transform}
+.soldtrack.scrolling{animation:soldScroll var(--soldDur,14s) ease-in-out infinite alternate}
+@keyframes soldScroll{0%,15%{transform:translateY(0)}85%,100%{transform:translateY(calc(-1*var(--soldShift,0px)))}}
 .sd .vh2{font:700 21px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd .cs2{font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .today{display:flex;flex-direction:column}
@@ -136,7 +140,7 @@ body.cursor{cursor:default}
 .phone .ptitle h2{font-size:22px} .phone .ptitle .meta{display:none}
 .phone .tvOnly{display:none!important}
 .phone .phOnly{display:block}
-.phone .memo .lab{font-size:15px} .phone .memo .big{font-size:96px;margin:8px 0 2px} .phone .memo .big small{font-size:22px}
+.phone .memo.lab{font-size:15px} .phone .memo.big{font-size:96px;margin:8px 0 2px} .phone .memo.big small{font-size:22px}
 .phone .kv{font-size:15px;padding:8px 0} .phone .kv b{font-size:24px}
 .phone .lst td{font-size:18px;height:44px}
 .phone .ftr{position:static;height:auto;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px}
@@ -322,9 +326,7 @@ else soldByDeal.set(k,{...s, who:r.name});
 }));
 const sold = [...soldByDeal.values()];
 const hasTrade = x => x.trade===true || (typeof x.trade==='string' && !['','no','n','false','0','—','-','none'].includes(x.trade.trim().toLowerCase()));
-const maxSold = 4, soldList = sold.slice(0,maxSold);
-const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
-+(sold.length>maxSold?`<div class="more">+${sold.length-maxSold} more today</div>`:'')
+const soldHtml = sold.length ? sold.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
 : '<div class="empty">No Farm pre-owned sales yet today</div>';
 const appts = rows.flatMap(r=>r.appts.map(x=>({...x, who:r.name}))).sort((x,y)=>toMin(x.checkIn)-toMin(y.checkIn));
 const apShown = appts.filter(x=>/complete|show/i.test(x.status||'')).length;
@@ -350,7 +352,7 @@ ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Nee
 <div class="share"><i style="width:${storeUsed?total/storeUsed*100:0}%;background:var(--red)"></i><i style="width:${storeUsed?others/storeUsed*100:0}%;background:#6a6a70"></i></div>
 <div class="legend"><span><i style="background:var(--red)"></i>Farm ${fmt(total)}</span><span><i style="background:#6a6a70"></i>Rest of store ${fmt(others)}</span></div></div>
 </div>
-<div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} pre-owned</div></div>${soldHtml}</div>
+<div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} pre-owned</div></div><div class="soldview" style="max-height:232px"><div class="soldtrack">${soldHtml}</div></div></div>
 <div class="panel today"><div class="ptitle"><h2>Appointments today</h2></div>${apHtml}</div>
 </div>`;
 document.getElementById('src').textContent = `Tekion Sales Board feed · ${STORE_NAMES[CONFIG.store]} used deals · updated ${DATA.snap?.deals||''} ${DATA.period.month}/${DATA.period.day}`;
@@ -358,6 +360,7 @@ document.getElementById('note').textContent = '';
 document.body.classList.toggle('isSample', isSample);
 updateApptChips();
 freshness();
+requestAnimationFrame(fitSoldScroll);
 }
 
 async function poll(){
@@ -377,8 +380,11 @@ function tick(){ const d=new Date(); let h=d.getHours(), m=d.getMinutes(); const
 tick(); setInterval(tick,10000);
 poll(); setInterval(poll, CONFIG.feed.pollMinutes*60000); setInterval(freshness,60000); setInterval(updateApptChips,60000);
 
+/* Sold-list auto-scroll: when the sold list is taller than its allotted area, ping-pong scroll it. */
+function fitSoldScroll(){document.querySelectorAll('.soldview').forEach(v=>{const t=v.querySelector('.soldtrack');if(!t)return;const shift=t.scrollHeight-v.clientHeight;if(shift>4){t.style.setProperty('--soldShift',shift+'px');t.style.setProperty('--soldDur',Math.max(9,Math.round(shift/18))+'s');t.classList.add('scrolling');}else{t.classList.remove('scrolling');}})}
 const PHONE = matchMedia('(max-width: 900px), (max-height: 500px)');
 function fit(){
+requestAnimationFrame(fitSoldScroll);
 const st=document.getElementById('stage'), phone=PHONE.matches;
 document.documentElement.classList.toggle('phone', phone);
 if(phone){ st.style.transform=''; return; }
