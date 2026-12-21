@@ -86,12 +86,12 @@ body.cursor{cursor:default}
 .ap .cu{font:700 22px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ap .cu span{font:500 14px var(--body);color:var(--mute);margin-left:8px}
 .ap .vh{grid-column:2/4;font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.apsum{display:flex;gap:16px;font:500 16px var(--body);color:#bbb;margin:-2px 0 4px}.apsum b{font:700 20px var(--cond);color:#fff}
+.soldp{display:flex;flex-direction:column;flex:1;min-height:0}
 .more{font:500 15px var(--body);color:var(--mute);padding-top:8px;border-top:1px solid var(--line)}
 .sd{padding:9px 0;border-top:1px solid var(--line)}
 .sd .vh2{font:700 21px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd .cs2{font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.today{display:flex;flex-direction:column;flex:1;min-height:0}
+
 .empty{color:var(--mute);font:500 20px var(--body);padding:12px 2px}
 .ftr{position:absolute;left:40px;right:40px;bottom:18px;height:36px;display:flex;align-items:center;gap:24px;font:500 16px var(--body);color:var(--mute)}
 .ftr .src{margin-left:auto;text-align:right}
@@ -278,8 +278,6 @@ const novTotal=storePeople().reduce((a,x)=>a+(num(x.novTotal)||0),0);
 const novAtPoint = w.total? novTotal*w.elapsed/w.total : 0;
 const diff = total - novAtPoint;
 const sold=lfsSold();
-const appts=lfsAppts();
-const apShown=appts.filter(isShown).length;
 const g=num(st.goal) ?? num(CONFIG.goal);
 const memo=`<div class="panel memo"><div class="lab">Lewis Ford · total deals</div>
 <div class="big">${fmt(total)}<small>MTD</small></div>
@@ -293,20 +291,13 @@ ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Nee
 <div class="share"><i style="width:${total?sNew/total*100:0}%;background:var(--red)"></i><i style="width:${total?sUsed/total*100:0}%;background:#6a6a70"></i><i style="width:${total?sBlank/total*100:0}%;background:#333"></i></div>
 <div class="legend"><span><i style="background:var(--red)"></i>New ${fmt(sNew)}</span><span><i style="background:#6a6a70"></i>Used ${fmt(sUsed)}</span>${sBlank?`<span><i style="background:#333"></i>Other ${fmt(sBlank)}</span>`:''}</div></div>
 </div>`;
-const maxSold=4, soldList=sold.slice(0,maxSold);
+const maxSold=10, soldList=sold.slice(0,maxSold);
 const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
 +(sold.length>maxSold?`<div class="more">+${sold.length-maxSold} more today</div>`:'')
 : '<div class="empty">No Lewis Ford sales yet today</div>';
-const maxAp=5, apList=appts.slice(0,maxAp);
-const apHtml = appts.length ? `<div class="apsum"><span><b>${appts.length}</b> set</span><span><b class="g">${apShown}</b> shown</span><span><b>${Math.round(apShown/appts.length*100)}%</b> show rate</span></div>
-${apList.map(x=>`<div class="ap"><div class="tm">${esc(x.checkIn||'—')}</div><div class="cu">${esc(x.customer||'Customer')}<span>${esc(x.sp||'')}</span></div>${apptChip(x)}${x.vehicle?`<div class="vh">${esc(x.vehicle)}</div>`:''}</div>`).join('')}
-<div class="more">Full appointment list on page 2 →</div>`
-: '<div class="empty">No Lewis Ford appointments set for today</div>';
-
 return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings</h2><div class="meta">Lewis Ford Sales · all salespeople · split deals = 0.5</div></div>${tbl}</div>
 <div class="side">${memo}
-<div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div>${soldHtml}</div>
-<div class="panel today"><div class="ptitle"><h2>Appointments today</h2></div>${apHtml}</div>
+<div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div>${soldHtml}</div>
 </div>`;
 }
 
