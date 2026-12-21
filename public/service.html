@@ -87,6 +87,27 @@ h1{grid-column:1;grid-row:1;font-size:3.6rem;line-height:1;margin:0;white-space:
 }
 </style>
 <div class="row" id="head"><span>Customer</span><span></span><span>Advisor</span><span>Vehicle</span><span>Appointment time</span></div>
+<style>
+#lock{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+#lock[hidden]{display:none}
+#lock h2{font:700 max(26px,4.4rem)/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0}
+#lock p{color:var(--second);font-size:max(16px,2rem);margin:max(6px,.8rem) 0 0}
+#dots{display:flex;margin:max(18px,2.4rem) 0 max(6px,.8rem)}
+#dots i{width:max(20px,2.6rem);height:max(20px,2.6rem);border-radius:50%;border:max(2px,.3rem) solid var(--soft);margin:0 max(7px,.9rem)}
+#dots i.on{background:var(--ink);border-color:var(--ink)}
+#lockmsg{min-height:1.4em;color:#FCA5A5;font-size:max(16px,2rem)}
+#pad{display:grid;grid-template-columns:repeat(3,max(84px,12rem));grid-gap:max(8px,1rem);margin-top:max(8px,1rem)}
+#pad button{height:max(56px,7.4rem);border:max(2px,.25rem) solid transparent;border-radius:max(8px,.8rem);background:var(--panel);color:var(--ink);font:700 max(28px,4rem)/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;cursor:pointer}
+#pad button.w{font-size:max(18px,2.4rem);color:var(--second)}
+#pad button:hover{background:#334155}#pad button:focus{outline:none;border-color:var(--ink);background:#334155}
+</style>
+<div id="lock" role="dialog" aria-label="Password" hidden>
+  <h2>LFS Service Appointments</h2>
+  <p>Enter the 5-digit password. This screen will remember it.</p>
+  <div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="lockmsg" role="status"></div>
+  <div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="w" data-k="clear">Clear</button><button data-k="0">0</button><button class="w" data-k="back">Delete</button></div>
+</div>
 <main id="view"><div id="track"><div id="list"></div></div></main>
 
 <script>
@@ -123,19 +144,78 @@ const getSchedule=function(date,ahead){
   return day?day:{walkIns:0,appts:[]};
 };
 let APPTS=[], WALK_INS=0, ahead=false;
-const VIEW_KEY=new URLSearchParams(location.search).get("key")||"";
-const loadFeed=function(){
-  fetch("/.netlify/functions/service-board?key="+encodeURIComponent(VIEW_KEY),{cache:"no-store"})
-    .then(function(r){if(!r.ok) throw new Error("feed "+r.status); return r.json()})
-    .then(function(f){
-      const before=JSON.stringify(FEED.days);
-      FEED=(f&&f.days)?f:{days:{}};
-      noteText="";
-      if(JSON.stringify(FEED.days)!==before) shown="";   /* new data: the next tick redraws */
-    })
-    .catch(function(){ if(!Object.keys(FEED.days).length) noteText="Live data unavailable"; });
+
+/* ---------- PASSWORD ----------
+   Asked once per browser. The server checks it and hands back a token, which is what this browser keeps. */
+const TOKEN_AT="lfs-service-token";
+let token="", locked=false, entry="", checking=false;
+try{token=localStorage.getItem(TOKEN_AT)||""}catch(e){}
+const el=function(id){return document.getElementById(id)};
+const setNote=function(t){noteText=t;el("note").textContent=t};
+/* Lets the master dashboard skip this board while it is locked or has no data */
+const tellMaster=function(){if(parent!==window) parent.postMessage({lfsService:locked?"locked":Object.keys(FEED.days).length?"ready":"empty"},"*")};
+const drawEntry=function(msg){
+  for(let i=0;i<5;i++) el("dots").children[i].className=i<entry.length?"on":"";
+  el("lockmsg").textContent=msg||"";
 };
-loadFeed(); setInterval(loadFeed,60000);
+const lock=function(){
+  locked=true; entry=""; token=""; try{localStorage.removeItem(TOKEN_AT)}catch(e){}
+  FEED={days:{}}; shown=""; el("lock").hidden=false; drawEntry(); tellMaster();
+};
+const unlock=function(t){
+  token=t; try{localStorage.setItem(TOKEN_AT,t)}catch(e){}
+  locked=false; entry=""; el("lock").hidden=true; tellMaster(); loadFeed();
+};
+const press=function(k){
+  if(!locked||checking) return;
+  if(k==="clear") entry=""; else if(k==="back") entry=entry.slice(0,-1); else if(entry.length<5) entry+=k;
+  drawEntry();
+  if(entry.length<5) return;
+  checking=true; drawEntry("Checking\u2026");
+  fetch("/.netlify/functions/service-unlock",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pin:entry})})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(d){
+      checking=false;
+      if(r.ok&&d.token) return unlock(d.token);
+      entry=""; drawEntry(d.error||"Couldn't check the password. Try again.");
+    })})
+    .catch(function(){checking=false; entry=""; drawEntry("No connection. Try again.")});
+};
+el("pad").addEventListener("click",function(e){const b=e.target.closest("button"); if(b) press(b.dataset.k)});
+/* Number keys and TV remote arrows. While locked, keys don't reach the board underneath. */
+addEventListener("keydown",function(e){
+  if(!locked||e.ctrlKey||e.metaKey||e.altKey) return;
+  e.stopImmediatePropagation();
+  const c=e.keyCode, d=c>=48&&c<=57?c-48:c>=96&&c<=105?c-96:-1;
+  if(d>=0){e.preventDefault();press(String(d));return}
+  if(e.key==="Backspace"){e.preventDefault();press("back");return}
+  const mv={37:-1,39:1,38:-3,40:3}[c];
+  if(mv){
+    e.preventDefault();
+    const bs=[].slice.call(el("pad").children), at=bs.indexOf(document.activeElement);
+    (at<0?bs[4]:bs[at+mv]||bs[at]).focus();
+  }
+},true);
+
+/* ---------- FEED ---------- */
+const loadFeed=function(){
+  if(!token){if(!locked) lock(); return}
+  const used=token;
+  fetch("/.netlify/functions/service-board",{cache:"no-store",headers:{"x-view-token":used}})
+    .then(function(r){
+      if(r.status===401){if(used===token) lock(); return}      /* password changed: ask again */
+      if(!r.ok) throw new Error("feed "+r.status);
+      return r.json().then(function(f){
+        if(used!==token) return;
+        const before=JSON.stringify(FEED.days);
+        FEED=(f&&f.days)?f:{days:{}};
+        setNote(Object.keys(FEED.days).length?"":"No data received yet");
+        if(JSON.stringify(FEED.days)!==before) shown="";   /* new data: the next tick redraws */
+        tellMaster();
+      });
+    })
+    .catch(function(){setNote(Object.keys(FEED.days).length?"Connection lost, showing last update":"Live data unavailable")});
+};
+setInterval(loadFeed,60000);
 
 /* ---------- RENDER ---------- */
 const $ = function(id){return document.getElementById(id)};
@@ -249,6 +329,7 @@ const tick=function(){
 /* Press T to preview the other day's screen; press T again to go back */
 addEventListener("keydown",function(e){if(e.key==="t"||e.key==="T"){preview=!preview;tick()}});
 tick(); setInterval(tick,1000);
+loadFeed();
 
 addEventListener("claude:export",function(e){e.detail.setRows("#track",APPTS.map(function(a){
   return {Customer:a.customer,Advisor:a.advisor||"",Vehicle:a.vehicle,Label:TAG[a.type]||"",Time:clock12(a.time)}}))});

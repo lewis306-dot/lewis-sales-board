@@ -35,8 +35,10 @@ Site configuration > Environment variables:
 |---|---|
 | `INGEST_TOKEN` | A long random string. Muse sends it with every upload. |
 | `BOARD_VIEW_KEY` | A second random string. TV links need it, and the board and its data won't load without it. |
+| `SERVICE_PIN` | The 5-digit password for the LFS service board (`/service.html`). Each browser asks once and remembers. Changing it makes every browser ask again. |
+| `SERVICE_INGEST_TOKEN` | A long random string sent with every service appointment upload. Changing it also makes every browser ask again. |
 
-Redeploy after adding them.
+Redeploy after adding them. `SERVICE_VIEW_KEY` is no longer used.
 
 ### 3. Point the TVs at the board
 

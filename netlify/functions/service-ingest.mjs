@@ -1,4 +1,9 @@
 import { getStore } from "@netlify/blobs";
+import { forgetOldTries } from "../lib/service-access.mjs";
+
+// Only what the board shows is stored; anything else in an upload (phone, email, VIN...) is dropped.
+const FIELDS = ["time", "customer", "vehicle", "type", "status", "advisor"];
+const trim = (a) => Object.fromEntries(FIELDS.map((k) => [k, a?.[k] ?? ""]));
 
 // POST { days: { "YYYY-MM-DD": { walkIns: n, appts: [...] } } } with header x-ingest-token.
 // Merges the posted days into the stored feed and prunes days older than yesterday (Central).
@@ -20,7 +25,7 @@ export default async (req) => {
 
   for (const [date, day] of Object.entries(payload.days)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !day || !Array.isArray(day.appts)) continue;
-    feed.days[date] = { walkIns: Number(day.walkIns) || 0, appts: day.appts };
+    feed.days[date] = { walkIns: Number(day.walkIns) || 0, appts: day.appts.map(trim) };
   }
 
   const nowCT = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Chicago" }));
@@ -30,5 +35,6 @@ export default async (req) => {
 
   feed.generatedAt = new Date().toISOString();
   await store.setJSON("feed", feed);
+  try { await forgetOldTries(); } catch {}
   return Response.json({ ok: true, days: Object.keys(feed.days).sort() });
 };
