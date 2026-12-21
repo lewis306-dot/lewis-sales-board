@@ -27,14 +27,14 @@ body.cursor{cursor:default}
 /* header (same as the sales board) */
 .hdr{position:absolute;left:40px;right:40px;top:26px;height:84px;display:flex;align-items:center;gap:56px}
 .brand{border-left:6px solid var(--red);padding-left:14px;line-height:1}
-.brand.sm{font:600 18px var(--cond);letter-spacing:3px;color:#ddd}
-.brand.lg{font:700 50px var(--cond);letter-spacing:1px;margin-top:4px}
+.brand .sm{font:600 18px var(--cond);letter-spacing:3px;color:#ddd}
+.brand .lg{font:700 50px var(--cond);letter-spacing:1px;margin-top:4px}
 .month{flex:1;display:flex;flex-direction:column;gap:12px}
-.month.row{display:flex;align-items:baseline;gap:18px}
-.month.mname{font:700 30px var(--cond);letter-spacing:1px}
-.month.day{font:500 20px var(--body);color:#ccc}
-.month.left{margin-left:auto;font:500 20px var(--body);color:#ccc}
-.month.left b{font:700 22px var(--cond);color:#fff}
+.month .row{display:flex;align-items:baseline;gap:18px}
+.month .mname{font:700 30px var(--cond);letter-spacing:1px}
+.month .day{font:500 20px var(--body);color:#ccc}
+.month .left{margin-left:auto;font:500 20px var(--body);color:#ccc}
+.month .left b{font:700 22px var(--cond);color:#fff}
 .mbar{height:8px;background:#26262a;border-radius:4px;overflow:hidden}
 .mbar i{display:block;height:100%;background:#fff;border-radius:4px}
 .snap{border:1px solid var(--line2);border-radius:20px;padding:7px 16px;font:700 16px var(--cond);letter-spacing:2px;display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -42,9 +42,9 @@ body.cursor{cursor:default}
 .snap.stale{color:var(--yellow);border-color:rgba(246,194,28,.5)} .snap.stale .dot{background:var(--yellow)}
 .snap.old{color:#ff5a5f;border-color:rgba(227,38,45,.6)} .snap.old .dot{background:var(--red)}
 .clock{text-align:right;line-height:1}
-.clock.t{font:700 52px var(--cond)}
-.clock.t small{font-size:24px;margin-left:4px}
-.clock.d{font:500 18px var(--body);color:#ccc;margin-top:8px}
+.clock .t{font:700 52px var(--cond)}
+.clock .t small{font-size:24px;margin-left:4px}
+.clock .d{font:500 18px var(--body);color:#ccc;margin-top:8px}
 
 .main{position:absolute;left:40px;right:40px;top:132px;bottom:70px;display:grid;grid-template-columns:1fr 450px;gap:22px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px;position:relative;overflow:hidden}
@@ -69,7 +69,7 @@ body.cursor{cursor:default}
 .used{font:700 84px var(--cond)!important;line-height:1}
 .nsub{font:500 15px var(--body);color:var(--mute);margin-top:6px;white-space:nowrap}.nsub b{font:700 19px var(--cond);color:#ddd;margin:0 2px}
 .st td small{font-size:24px;color:var(--mute);margin-left:2px}
-.st.zero{color:var(--dim)}
+.st .zero{color:var(--dim)}
 .used small{display:block;font:500 14px var(--body);color:var(--mute);letter-spacing:.5px;margin-top:2px}
 .bar{height:12px;margin-top:10px;margin-right:24px;background:#1b1b1e;border-radius:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:#e9e9e9;border-radius:10px}
@@ -83,9 +83,9 @@ body.cursor{cursor:default}
 /* memo column */
 .side{display:flex;flex-direction:column;gap:22px;min-height:0}
 .memo{border-top:6px solid var(--red)}
-.memo.lab{font:700 22px var(--cond);letter-spacing:2.5px;color:#ddd;text-transform:uppercase}
-.memo.big{font:700 150px var(--cond);line-height:.85;margin:10px 0 4px}
-.memo.big small{font:600 34px var(--cond);color:var(--mute);margin-left:10px;letter-spacing:1px}
+.memo .lab{font:700 22px var(--cond);letter-spacing:2.5px;color:#ddd;text-transform:uppercase}
+.memo .big{font:700 150px var(--cond);line-height:.85;margin:10px 0 4px}
+.memo .big small{font:600 34px var(--cond);color:var(--mute);margin-left:10px;letter-spacing:1px}
 .kv{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font:500 19px var(--body);color:#ccc}
 .kv b{font:700 28px var(--cond);color:#fff}
 .kv b small{font-size:20px;color:var(--mute);font-weight:600;margin-left:4px}
@@ -113,7 +113,7 @@ body.cursor{cursor:default}
 
 .ftr{position:absolute;left:40px;right:40px;bottom:18px;height:36px;display:flex;align-items:center;gap:24px;font:500 16px var(--body);color:var(--mute)}
 .ftr .src{margin-left:auto;text-align:right}
-.ftr.sample{font:700 14px var(--cond);letter-spacing:2px;color:var(--yellow);border:1px solid rgba(246,194,28,.5);border-radius:20px;padding:5px 12px;display:none}
+.ftr .sample{font:700 14px var(--cond);letter-spacing:2px;color:var(--yellow);border:1px solid rgba(246,194,28,.5);border-radius:20px;padding:5px 12px;display:none}
 .isSample .ftr .sample{display:inline-block}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 30px var(--body);color:var(--mute);text-align:center;padding:60px}
 
@@ -133,7 +133,7 @@ body.cursor{cursor:default}
 .phone .ptitle h2{font-size:22px} .phone .ptitle .meta{display:none}
 .phone .tvOnly{display:none!important}
 .phone .phOnly{display:block}
-.phone .memo.lab{font-size:15px} .phone .memo.big{font-size:96px;margin:8px 0 2px} .phone .memo.big small{font-size:22px}
+.phone .memo .lab{font-size:15px} .phone .memo .big{font-size:96px;margin:8px 0 2px} .phone .memo .big small{font-size:22px}
 .phone .kv{font-size:15px;padding:8px 0} .phone .kv b{font-size:24px}
 .phone .lst td{font-size:18px;height:44px}
 .phone .ftr{position:static;height:auto;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px}
@@ -302,7 +302,7 @@ ${rows.map(r=>`<tr class="${r.used===top&&r.used>0?'lead':''}" style="height:${r
 <td>${act(r.tasks)}</td>
 <td class="pct ${pctCls(r.tasksPct)}">${r.tasksPct===null?fmt(null):Math.round(r.tasksPct*100)+'%'}</td>`).join('')}
 </tbody></table>`;
-const cards = `<div class="phOnly">${rows.map(r=>`<div class="card${r.used===top&&r.used>0?'lead':''}">
+const cards = `<div class="phOnly">${rows.map(r=>`<div class="card${r.used===top&&r.used>0?' lead':''}">
 <span class="rk r${r.rank}">${r.rank}</span><div class="cn">${esc(r.name)}${r.soldToday.length?' <span class="chip sold">● Sold today</span>':''}</div>
 <div class="cu">${fmt(r.used)}<small>pre-owned</small></div>
 <div class="cs"><span>Pace<b>${pace(r.used).toFixed(1)}</b></span><span>Trades<b>${fmt(r.trades)}</b></span><span>${cap(prevName).slice(0,3)}<b>${fmt(r.novUsed)}</b></span><span>Tasks MTD<b class="pct ${pctCls(r.tasksPct)}">${r.tasksPct===null?'-':Math.round(r.tasksPct*100)+'%'}</b></span></div>
@@ -322,6 +322,7 @@ document.getElementById('main').innerHTML = `
 <div class="panel board"><div class="ptitle"><h2>${cap(monthName)} pre-owned standings</h2><div class="meta">${esc(STORE_NAMES[CONFIG.store])} · Farm sales team · split deals = 0.5</div></div>
 ${tbl}${cards}
 <div class="fnote">${missing.length?`Not in this upload: ${esc(missing.join(', '))}. `:''}Pace = pre-owned so far ÷ ${w.elapsed} working days × ${w.total} working days in ${cap(monthName)}.${CONFIG.countBlankAsUsed?' Blank-stock deals count as pre-owned.':''}</div>
+</div>
 <div class="side">
 <div class="panel memo"><div class="lab">Farmington · total used deals</div>
 <div class="big">${fmt(total)}<small>MTD</small></div>
