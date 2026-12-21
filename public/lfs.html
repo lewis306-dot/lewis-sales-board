@@ -117,6 +117,8 @@ body.cursor{cursor:default}
 .apbig .chip{font-size:15px;padding:6px 12px}
 .nextline{font:500 21px var(--body);color:#ddd;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .nextline b{font:700 26px var(--cond);color:#fff}
+.apstats.act .apstat{padding:10px 18px}
+.apstats.act .v{font-size:48px}
 </style>
 </head>
 <body>
@@ -309,6 +311,19 @@ return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings
 }
 
 /* ---------- PAGE 2: today's appointments ---------- */
+function activitiesHtml(){
+const rows=storePeople();
+const sum=k=>rows.reduce((a,x)=>a+(num(x[k])||0),0);
+const acts=[
+ {l:'Calls Out', v:sum('callsOut')},
+ {l:'Calls Out (Verified)', v:null},
+ {l:'Texts Out', v:sum('texts')},
+ {l:'Emails Out', v:sum('emails')},
+ {l:'Videos Sent', v:sum('videos')}
+];
+return `<div class="ptitle" style="margin-top:2px"><h2>Today's Activities</h2><div class="meta">Tekion CRM · Lewis Ford · today</div></div>
+<div class="apstats act">${acts.map(a=>`<div class="apstat"><div class="l">${a.l}</div><div class="v">${a.v===null?'–':a.v}</div></div>`).join('')}</div>`;
+}
 function renderAppts(){
 const p=DATA.period;
 const dt=new Date(p.year,p.month-1,p.day);
@@ -335,7 +350,7 @@ else{ const h=Math.ceil(appts.length/2); listHtml=`<div class="apcols"><div>${ap
 const next=appts.find(x=>!isShown(x)&&!isDead(x)&&toMin(x.checkIn)>=now.min&&(p.year*10000+p.month*100+p.day===now.ymd));
 const nextLine= next?`<div class="nextline">Be ready: next appointment <b>${esc(next.checkIn||'')}</b> — ${esc(next.customer||'Customer')}${next.sp?` with ${esc(next.sp)}`:''}${next.vehicle?` · ${esc(next.vehicle)}`:''}</div>`
 : (appts.length?'<div class="nextline">No more appointments still to come today.</div>':'');
-return `<div class="panel"><div class="ptitle"><h2>Today's appointments</h2><div class="meta">${dayLine} · be ready for every one</div></div>${stats}${listHtml}${nextLine}</div>`;
+return `<div class="panel">${activitiesHtml()}<div class="ptitle"><h2>Today's appointments</h2><div class="meta">${dayLine} · be ready for every one</div></div>${stats}${listHtml}${nextLine}</div>`;
 }
 
 /* ---------- page flip ---------- */
