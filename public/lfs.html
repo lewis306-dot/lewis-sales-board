@@ -172,7 +172,7 @@ return {total, elapsed, remaining};
 const pace = u => { const w=workdayStats(); return w.elapsed ? u*w.total/w.elapsed : u; };
 const pctCls = p => p===null ? '' : p>=.5?'g':p>=.2?'y':'r';
 function toMin(t){ const m=String(t||'').match(/(\d{1,2}):(\d{2})\s*([AP])/i); if(!m) return 9999; let h=+m[1]%12; if(/p/i.test(m[3])) h+=12; return h*60+ +m[2]; }
-function isShown(x){ return /complete|show/i.test(x.status||''); }
+function isShown(x){ return /complete|show|checked.?in|arrived/i.test(x.status||''); }
 function isDead(x){ return /no.?show|cancel/i.test(x.status||''); }
 function apptChip(x){
 if(isShown(x)) return '<span class="chip sold">✓ Showed</span>';
