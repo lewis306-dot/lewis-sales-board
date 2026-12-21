@@ -239,8 +239,9 @@ const rows = CONFIG.roster.map(r=>{
 const keys = r.match.map(norm);
 const p = st.find(x=>keys.includes(norm(x.name))) || null;
 const used = (num(p?.used)||0) + (CONFIG.countBlankAsUsed ? (num(p?.blank)||0) : 0);
-const soldToday = (DATA.sold||[]).filter(s=>s.store===CONFIG.store && keys.includes(norm(s.sp)) && /used|pre|cpo/i.test(s.type||''));
-const appts = (DATA.appts||[]).filter(a=>a.store===CONFIG.store && keys.includes(norm(a.sp)));
+const spMatch = sp => String(sp||'').split('/').some(part=>keys.includes(norm(part)));
+const soldToday = (DATA.sold||[]).filter(s=>s.store===CONFIG.store && spMatch(s.sp) && /used|pre|cpo/i.test(s.type||''));
+const appts = (DATA.appts||[]).filter(a=>a.store===CONFIG.store && spMatch(a.sp));
 const txe = (num(p?.texts)===null && num(p?.emails)===null) ? null : (num(p?.texts)||0)+(num(p?.emails)||0);
 return { name:r.name, found:!!p, used, blank:num(p?.blank)||0, newU:num(p?.new)||0, trades:num(p?.trades), novUsed:num(p?.novUsed),
 callsOut:num(p?.callsOut), callsIn:num(p?.callsIn), texts:num(p?.texts), emails:num(p?.emails), txe,
@@ -313,9 +314,16 @@ const cards = `<div class="phOnly">${rows.map(r=>`<div class="card${r.used===top
 <div class="bar"><i class="${r.used===top&&r.used>0?'top':''}" style="width:${r.used/top*100}%"></i></div></div>`).join('')}</div>`;
 const missing = rows.filter(r=>!r.found).map(r=>r.name);
 
-const sold = rows.flatMap(r=>r.soldToday.map(s=>({...s, who:r.name})));
+const soldByDeal = new Map();
+rows.forEach(r=>r.soldToday.forEach(s=>{
+const k = s.deal || s.dealNumber || [s.stock,s.customer,s.vehicle].join('|');
+if(soldByDeal.has(k)){ const prev=soldByDeal.get(k); if(!prev.who.split(' / ').includes(r.name)) prev.who += ' / '+r.name; }
+else soldByDeal.set(k,{...s, who:r.name});
+}));
+const sold = [...soldByDeal.values()];
+const hasTrade = x => x.trade===true || (typeof x.trade==='string' && !['','no','n','false','0','—','-','none'].includes(x.trade.trim().toLowerCase()));
 const maxSold = 4, soldList = sold.slice(0,maxSold);
-const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${x.trade&&x.trade!=='—'?' · ⇄ Trade':''}</div></div>`).join('')
+const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
 +(sold.length>maxSold?`<div class="more">+${sold.length-maxSold} more today</div>`:'')
 : '<div class="empty">No Farm pre-owned sales yet today</div>';
 const appts = rows.flatMap(r=>r.appts.map(x=>({...x, who:r.name}))).sort((x,y)=>toMin(x.checkIn)-toMin(y.checkIn));
