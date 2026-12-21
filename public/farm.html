@@ -480,7 +480,7 @@ poll(); startFlip(); setInterval(poll, CONFIG.feed.pollMinutes*60000); setInterv
 
 /* Sold-list auto-scroll: when the sold list is taller than its allotted area, ping-pong scroll it. */
 function fitSoldScroll(){document.querySelectorAll('.soldview').forEach(v=>{const t=v.querySelector('.soldtrack');if(!t)return;const shift=t.scrollHeight-v.clientHeight;if(shift>4){t.style.setProperty('--soldShift',shift+'px');t.style.setProperty('--soldDur',Math.max(9,Math.round(shift/18))+'s');t.classList.add('scrolling');}else{t.classList.remove('scrolling');}})}
-const PHONE = matchMedia('(max-width: 900px), (max-height: 500px)');
+const PHONE = matchMedia('(max-width: 900px), (max-height: 500px), (hover: none) and (pointer: coarse) and (max-width: 1600px)');
 function fit(){
 requestAnimationFrame(fitSoldScroll);
 const st=document.getElementById('stage'), phone=PHONE.matches;

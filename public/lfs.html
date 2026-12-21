@@ -125,6 +125,30 @@ body.cursor{cursor:default}
 .nextline b{font:700 26px var(--cond);color:#fff}
 .apstats.act .apstat{padding:10px 18px}
 .apstats.act .v{font-size:48px}
+/* phones and iPads: a stacked, scrolling layout (class set on body by scale()) */
+html:has(body.phone),html:has(body.phone) body{height:auto;overflow:visible}
+body.phone{cursor:default}
+body.phone #stage{position:static;width:auto;height:auto;min-height:100vh;transform:none!important;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+body.phone .hdr{position:static;height:auto;flex-wrap:wrap;gap:10px 16px}
+body.phone .brand .sm{font-size:12px;letter-spacing:2px} body.phone .brand .lg{font-size:30px}
+body.phone .month{flex-basis:100%;order:3;gap:8px}
+body.phone .month .mname{font-size:22px} body.phone .month .day,body.phone .month .left{font-size:15px} body.phone .month .left b{font-size:17px}
+body.phone .snap{margin-left:auto;font-size:13px;padding:5px 12px;letter-spacing:1.5px}
+body.phone .clock{display:none}
+body.phone .main{position:static;display:flex;flex-direction:column;gap:14px;height:auto}
+body.phone .side{order:-1;gap:14px}
+body.phone .panel{padding:14px 16px;overflow:visible}
+body.phone .ptitle h2{font-size:22px} body.phone .ptitle .meta{display:none}
+body.phone .memo.lab{font-size:15px} body.phone .memo.big{font-size:96px;margin:8px 0 2px} body.phone .memo.big small{font-size:22px}
+body.phone .kv{font-size:15px;padding:8px 0} body.phone .kv b{font-size:24px}
+body.phone .lst td{font-size:18px;height:44px}
+body.phone .apstats{flex-wrap:wrap} body.phone .apstat{flex:1 1 40%;padding:10px 14px} body.phone .apstat .v{font-size:40px}
+body.phone .apcols{grid-template-columns:1fr}
+body.phone .apbig{grid-template-columns:84px minmax(0,1fr) auto} body.phone .apbig .tm{font-size:24px} body.phone .apbig .cu{font-size:22px}
+body.phone .nextline{font-size:17px} body.phone .nextline b{font-size:20px}
+body.phone .msg{position:static;padding:40px 10px}
+body.phone .ftr{position:static;height:auto;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px}
+body.phone .ftr .src{margin-left:0;text-align:left}
 </style>
 </head>
 <body>
@@ -395,12 +419,17 @@ if(d && d.people){ isSample=false; const stamp=d.receivedAt||d.asOf; if(stamp!==
 }catch(e){ /* keep last good data */ }
 freshness();
 }
+const PHONE = matchMedia('(max-width: 900px), (max-height: 500px), (hover: none) and (pointer: coarse) and (max-width: 1600px)');
 function scale(){
-const s=Math.min(innerWidth/1920, innerHeight/1080);
 const st=document.getElementById('stage');
+const phone=PHONE.matches;
+document.body.classList.toggle('phone', phone);
+if(phone){ st.style.transform=''; requestAnimationFrame(fitSoldScroll); return; }
+const s=Math.min(innerWidth/1920, innerHeight/1080);
 st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;
-document.body.classList.toggle('phone', innerWidth<760 || innerHeight>innerWidth*1.05);
+requestAnimationFrame(fitSoldScroll);
 }
+PHONE.addEventListener('change', scale);
 let pressT=null;
 document.addEventListener('mousedown', ()=>{ pressT=Date.now(); });
 document.addEventListener('mouseup', ()=>{ if(pressT && Date.now()-pressT>600) document.body.classList.toggle('cursor'); pressT=null; });

@@ -576,8 +576,9 @@ addEventListener('keydown',e=>{
 });
 let mt; addEventListener('mousemove',()=>{document.body.classList.add('cursor'); clearTimeout(mt); mt=setTimeout(()=>document.body.classList.remove('cursor'),2500);});
 
-// Phones, and iPads held upright, get the stacked layout with tappable tabs. TVs and iPads in landscape get the 1920×1080 board scaled to fit.
-const PHONE = matchMedia('(max-width: 900px), (max-height: 500px)');
+// Phones and iPads (any orientation) get the stacked, scrolling layout with tappable tabs.
+// Touch devices are caught by hover/pointer; the 1600px cap keeps TVs on the scaled board.
+const PHONE = matchMedia('(max-width: 900px), (max-height: 500px), (hover: none) and (pointer: coarse) and (max-width: 1600px)');
 function fit(){
   const st=document.getElementById('stage'), phone=PHONE.matches;
   document.documentElement.classList.toggle('phone', phone);
