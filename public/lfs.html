@@ -88,6 +88,8 @@ body.cursor{cursor:default}
 .ap .vh{grid-column:2/4;font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .soldp{display:flex;flex-direction:column;flex:1;min-height:0}
 .soldview{overflow:hidden;flex:1;min-height:0;position:relative}
+.streetsec{border-top:2px solid var(--line2);margin-top:10px;padding-top:6px;flex:none}
+.streetlab{font:700 15px var(--cond);letter-spacing:1.5px;color:var(--mute);margin-bottom:2px}
 .soldtrack{will-change:transform}
 .soldtrack.scrolling{animation:soldScroll var(--soldDur,14s) ease-in-out infinite alternate}
 @keyframes soldScroll{0%,15%{transform:translateY(0)}85%,100%{transform:translateY(calc(-1*var(--soldShift,0px)))}}
@@ -282,6 +284,8 @@ const novTotal=storePeople().reduce((a,x)=>a+(num(x.novTotal)||0),0);
 const novAtPoint = w.total? novTotal*w.elapsed/w.total : 0;
 const diff = total - novAtPoint;
 const sold=lfsSold();
+const streetMtd = DATA.street?.mtd?.[CONFIG.store] ?? null;
+const streetToday = (DATA.street?.today||[]).filter(x=>x.store===CONFIG.store);
 const g=num(st.goal) ?? num(CONFIG.goal);
 const memo=`<div class="panel memo"><div class="lab">Lewis Ford · total deals</div>
 <div class="big">${fmt(total)}<small>MTD</small></div>
@@ -289,6 +293,7 @@ const memo=`<div class="panel memo"><div class="lab">Lewis Ford · total deals</
 ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Need a day</span><b>${w.remaining?Math.max(0,(g-total)/w.remaining).toFixed(1):'-'}</b></div>`
 :`<div class="kv"><span>Goal</span><span style="font:600 15px var(--cond);letter-spacing:1.5px;color:var(--yellow)">GOAL NOT SET</span></div>`}
 <div class="kv"><span>Sold today</span><b class="${sold.length?'g':''}">${sold.length}</b></div>
+${streetMtd?`<div class="kv"><span>Street purchases</span><b>${streetMtd}</b></div>`:''}
 <div class="kv"><span>${cap(prevName)} total</span><b>${fmt(novTotal)}</b></div>
 <div class="kv"><span>vs ${cap(prevName)} at this point</span><b class="${diff>=0?'up':'down'}">${diff>=0?'+':'-'}${Math.abs(diff).toFixed(1)}</b></div>
 <div class="kv" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span>New vs used</span><b>${total?Math.round(sNew/total*100):0}%<small>new</small></b></div>
@@ -299,7 +304,7 @@ const soldHtml = sold.length ? sold.map(x=>`<div class="sd"><div class="vh2">${e
 : '<div class="empty">No Lewis Ford sales yet today</div>';
 return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings</h2><div class="meta">Lewis Ford Sales · all salespeople · split deals = 0.5</div></div>${tbl}</div>
 <div class="side">${memo}
-<div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div><div class="soldview"><div class="soldtrack">${soldHtml}</div></div></div>
+<div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div><div class="soldview"><div class="soldtrack">${soldHtml}</div></div>${streetToday.length?`<div class="streetsec"><div class="streetlab">Street purchases today</div>${streetToday.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">from ${esc(x.customer||'Customer')} · ${esc(x.sp||'')}</div></div>`).join('')}</div>`:''}</div>
 </div>`;
 }
 
