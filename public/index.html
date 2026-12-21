@@ -426,10 +426,12 @@ DATA.sold.forEach(s=>{
   if(!pages.length) pages.push([]);
   const st = DATA.stores[code];
   const sold = DATA.sold.filter(x=>x.store===code);
+  const streetT = (DATA.street?.today||[]).filter(x=>x.store===code);
   const ap = TODAY.appts.byStore[code];
   const today = `<div class="panel" style="flex:1"><div class="ptitle"><h2>Today</h2></div>
       <div class="kv"><span>Sold today</span><b>${sold.length}</b></div>
       <div class="soldview" style="max-height:290px"><div class="soldtrack">${sold.map(x=>`<div style="font:500 16px var(--body);color:#ccc;padding:2px 0 6px 12px;border-left:3px solid var(--green);margin:4px 0"><b style="font:700 19px var(--cond);color:#fff">${esc(x.vehicle.startsWith('—')?'Only-trades deal':x.vehicle)}</b><br>${esc(x.sp)} · ${esc(x.type)}${hasTrade(x)?' · ⇄ Trade':''}</div>`).join('')}</div></div>
+      ${streetT.length?`<div class="kv"><span>Street purchases today</span><b>${streetT.length}</b></div>${streetT.map(x=>`<div style="font:500 16px var(--body);color:#ccc;padding:2px 0 6px 12px;border-left:3px solid #6a6a70;margin:4px 0"><b style="font:700 19px var(--cond);color:#fff">${esc(x.vehicle||'Vehicle')}</b><br>from ${esc(custName(x.customer))} · ${esc(x.sp)}</div>`).join('')}`:''}
       <div class="kv"><span>Appointments shown</span><b>${ap[1]} <span class="mute" style="font-size:20px">of ${ap[0]}</span></b></div>
       <div class="kv"><span>Showroom visits</span><b>${TODAY.visits.byStore[code]}</b></div>
       <div class="kv"><span>Calls out / in</span><b>${TODAY.calls.outBy[code]} <span class="mute" style="font-size:20px">/</span> ${TODAY.calls.inBy[code]}</b></div>
