@@ -262,7 +262,9 @@ return { ymd:+p.year*10000 + +p.month*100 + +p.day, min:(+p.hour)*60 + +p.minute
 }
 // An appointment still marked Upcoming turns red "Past due" once its time has passed (Central time), checked every minute.
 function updateApptChips(){
-if(!DATA) return; const now=centralNow(), p=DATA.period, d=p.year*10000+p.month*100+p.day;
+if(!DATA) return;
+if(rollDay()){ render(); return; } // crossed midnight since the feed's day: roll to the new day and rebuild
+const now=centralNow(), p=DATA.period, d=p.year*10000+p.month*100+p.day;
 document.querySelectorAll('.apchip').forEach(el=>{ const t=el.dataset.t; if(t==='') return;
 const past = d<now.ymd || (d===now.ymd && +t<now.min);
 el.classList.toggle('pastdue',past); el.classList.toggle('y',!past); el.textContent=past?'Past due':'Upcoming'; });
@@ -274,6 +276,19 @@ const rowsEl=[...document.querySelectorAll('.apbig')];
 const nx=rowsEl.find(el=>{ const t=el.dataset.t; return t!=='' && t!==undefined && +t>=now.min && !el.classList.contains('done'); });
 if(nx){ nx.classList.add('isnext'); const tag=document.createElement('span'); tag.className='chip next nexttag'; tag.textContent='Next up'; const cu=nx.querySelector('.cu'); if(cu) cu.appendChild(tag); }
 }
+}
+// Midnight rollover: once the Central date passes the feed's day, present the new day with today's
+// panels emptied (waiting on the morning upload). MTD figures stay at the latest feed values.
+function rollDay(){
+if(!DATA) return false;
+const now=centralNow(), p=DATA.period;
+if(now.ymd <= p.year*10000+p.month*100+p.day) return false;
+DATA.period={year:Math.floor(now.ymd/10000), month:Math.floor(now.ymd/100)%100, day:now.ymd%100};
+DATA.sold=[]; DATA.appts=[];
+const zt=o=>{['callsOut','callsIn','texts','emails','videos','tasks'].forEach(k=>{ if(k in o) o[k]=0; });};
+(DATA.people||[]).forEach(zt); (DATA.house||[]).forEach(zt);
+if(DATA.crm) DATA.crm=null; // activities strip falls back to the (zeroed) per-person sums
+return true;
 }
 function farmRows(){
 const st = DATA.people.concat(DATA.house||[]).filter(p=>p.store===CONFIG.store);
@@ -447,6 +462,7 @@ updateApptChips();
 requestAnimationFrame(fitSoldScroll);
 }
 function render(){
+rollDay();
 header();
 showPage(pageIdx);
 document.getElementById('src').textContent = `Tekion Sales Board feed · ${STORE_NAMES[CONFIG.store]} used deals · updated ${DATA.snap?.deals||''} ${DATA.period.month}/${DATA.period.day}`;
