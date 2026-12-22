@@ -273,8 +273,8 @@ trades:num(x.trades), nov:num(x.novTotal), tasksPct:num(x.tasksPct), videos:num(
 .sort((a,b)=> b.units-a.units || b.nw-a.nw);
 rows.forEach((r,i)=> r.rank=i+1);
 const top=rows.length?rows[0].units:0;
-const tbl = `<table class="st"><colgroup><col style="width:64px"><col><col style="width:110px"><col style="width:88px"><col style="width:88px"><col style="width:96px"><col style="width:96px"><col style="width:88px"><col style="width:104px"><col style="width:120px"></colgroup>
-<tr><th>#</th><th class="l">Salesperson</th><th>Units</th><th>New</th><th>Used</th><th>Pace</th><th>Trades</th><th>${cap(prevName)}</th><th>Tasks</th><th>Videos <span class="mute" style="font-weight:500">today/MTD</span></th></tr>
+const tbl = `<table class="st"><colgroup><col style="width:64px"><col><col style="width:110px"><col style="width:88px"><col style="width:88px"><col style="width:96px"><col style="width:96px"><col style="width:88px"><col style="width:104px"><col style="width:88px"></colgroup>
+<tr><th>#</th><th class="l">Salesperson</th><th>Units</th><th>New</th><th>Used</th><th>Pace</th><th>Trades</th><th>${cap(prevName)}</th><th>Tasks</th><th>Videos <span class="mute" style="font-weight:500">today</span></th></tr>
 ${rows.map(r=>`<tr class="${r.rank===1?'lead':''}"><td><span class="rk r${r.rank}">${r.rank}</span></td>
 <td class="l"><div class="nm"><span>${esc(r.name)}</span>${r.soldToday.length?`<span class="chip sold">● Sold today${r.soldToday.length>1?' ×'+r.soldToday.length:''}</span>`:''}</div><div class="bar"><i class="${r.rank===1?'top':''}" style="width:${top?Math.max(4,r.units/top*100):0}%"></i></div></td>
 <td class="units ${r.units===0?'zero':''}">${fmt(r.units)}</td>
@@ -284,7 +284,7 @@ ${rows.map(r=>`<tr class="${r.rank===1?'lead':''}"><td><span class="rk r${r.rank
 <td>${fmt(r.trades)}</td>
 <td>${fmt(r.nov)}</td>
 <td><span class="pct ${pctCls(r.tasksPct)}">${r.tasksPct===null?'–':Math.round(r.tasksPct*100)+'%'}</span></td>
-<td>${fmt(r.videos)} <span class="mute">/</span> ${fmt(r.videosMTD)}</td></tr>`).join('')}
+<td>${fmt(r.videos)}</td></tr>`).join('')}
 </table>
 <div class="fnote">Pace = units so far ÷ ${w.elapsed} working days × ${w.total} working days in ${cap(mName)}. Split deals = 0.5. House / unassigned / conversion deals count in the store total, not the standings.</div>`;
 
