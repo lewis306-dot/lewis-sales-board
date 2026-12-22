@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Board — Upload Appointments</title>
+<style>
+  body{margin:0;background:#0F172A;color:#F8FAFC;font:400 16px/1.45 Arial,sans-serif;padding:24px}
+  main{max-width:760px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 4px}
+  p{color:#94A3B8;margin:6px 0 16px}
+  label{display:block;font-weight:700;margin:18px 0 6px}
+  input[type=password],textarea{width:100%;box-sizing:border-box;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:8px;padding:10px 12px;font-size:15px}
+  textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  input[type=file]{margin-top:4px}
+  button{margin-top:20px;background:#DC2626;color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  #out{white-space:pre-wrap;background:#1E293B;border:1px solid #334155;border-radius:8px;padding:12px;margin-top:18px;min-height:24px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  .ok{color:#22C55E}.err{color:#EF4444}
+</style>
+</head>
+<body>
+<main>
+  <h1>LFS Service Appointment Board — Upload</h1>
+  <p>Posts appointment days to the board. The ingest token is the SERVICE_INGEST_TOKEN value from Netlify (site lfs-salesdashboard → Site configuration → Environment variables). A posted day replaces that day's stored list.</p>
+
+  <label for="tok">Ingest token</label>
+  <input type="password" id="tok" autocomplete="off" placeholder="Paste SERVICE_INGEST_TOKEN">
+
+  <label for="file">Payload JSON file</label>
+  <input type="file" id="file" accept=".json,application/json">
+  <p style="margin-top:6px">…or paste the payload JSON below.</p>
+
+  <label for="json">Payload JSON</label>
+  <textarea id="json" spellcheck="false" placeholder='{"days":{"2026-12-22":{"walkIns":0,"appts":[]}}}'></textarea>
+
+  <button id="go">Upload</button>
+  <div id="out">Result will appear here.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  $('json').value=await f.text();
+});
+$('go').addEventListener('click',async ()=>{
+  const out=$('out'); const tok=$('tok').value.trim(); const body=$('json').value.trim();
+  if(!tok){ out.innerHTML='<span class="err">Paste the ingest token first.</span>'; return; }
+  if(!body){ out.innerHTML='<span class="err">Choose a JSON file or paste the payload.</span>'; return; }
+  try{ JSON.parse(body); }catch(e){ out.innerHTML='<span class="err">That is not valid JSON: '+e.message+'</span>'; return; }
+  $('go').disabled=true; out.textContent='Uploading…';
+  try{
+    const r=await fetch('/.netlify/functions/service-ingest',{method:'POST',headers:{'x-ingest-token':tok,'Content-Type':'application/json'},body});
+    const t=await r.text();
+    out.innerHTML=(r.ok?'<span class="ok">HTTP '+r.status+'</span>\n':'<span class="err">HTTP '+r.status+'</span>\n')+t;
+  }catch(e){ out.innerHTML='<span class="err">Request failed: '+e.message+'</span>'; }
+  $('go').disabled=false;
+});
+</script>
+</body>
+</html>
