@@ -4,7 +4,7 @@ import { configured, servicePin, startTry, viewToken, LIMITS } from "../lib/serv
 // POST { pin } -> { token } when the 5-digit password is right.
 export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  if (!configured()) return json({ error: "No password is set up yet. Add SERVICE_PIN (5 digits) in Netlify and redeploy." }, 503);
+  if (!configured()) return json({ error: "No password is set up yet. Add SERVICE_CDJR_PIN (5 digits) in Netlify and redeploy." }, 503);
   let pin = "";
   try { pin = String((await req.json()).pin || ""); } catch {}
   if (!/^\d{5}$/.test(pin)) return json({ error: "Enter all 5 digits." }, 400);
