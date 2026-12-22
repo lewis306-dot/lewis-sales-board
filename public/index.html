@@ -254,6 +254,29 @@ function applyData(d){
     dateLabel:dt.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),
     snapDeals:d.snap.deals||'', snapCalls:d.snap.calls||d.snap.deals||'', snapVideos:d.snap.videos||d.snap.calls||d.snap.deals||''};
 }
+// Midnight rollover: once the Central date passes the feed's day, present the new day with today's
+// panels emptied (waiting on the morning upload). MTD figures stay at the latest feed values, and
+// the "data as of" snapshot labels keep showing the feed's own time.
+function rollDay(){
+  if(!DATA) return false;
+  const now = centralNow(), p = DATA.period;
+  if(now.ymd <= p.year*10000 + p.month*100 + p.day) return false;
+  DATA.period = { year:Math.floor(now.ymd/10000), month:Math.floor(now.ymd/100)%100, day:now.ymd%100 };
+  DATA.sold = []; if(DATA.appts) DATA.appts = []; if(DATA.visits) DATA.visits = [];
+  if(DATA.street) DATA.street.today = [];
+  const zt = o => { ['callsOut','callsIn','texts','emails','videos','tasks'].forEach(k => { if(k in o) o[k] = 0; }); };
+  (DATA.people||[]).forEach(zt); (DATA.house||[]).forEach(zt);
+  const t = DATA.today;
+  if(t){
+    if(t.appts){ t.appts.sched=0; t.appts.shown=0; t.appts.rate=0; if(t.appts.byStore) for(const k in t.appts.byStore) t.appts.byStore[k]=[0,0]; }
+    if(t.visits){ t.visits.total=0; t.visits.initial=0; t.visits.beback=0; t.visits.sold=0; if(t.visits.byStore) for(const k in t.visits.byStore) t.visits.byStore[k]=0; }
+    if(t.calls){ t.calls.outTotal=0; t.calls.inTotal=0; ['outBy','inBy'].forEach(f => { if(t.calls[f]) for(const k in t.calls[f]) t.calls[f][k]=0; }); }
+    if('texts' in t) t.texts=0; if('emails' in t) t.emails=0; if('tasks' in t) t.tasks=0;
+    if(t.videos){ t.videos.today=0; if(t.videos.by) for(const k in t.videos.by) if(Array.isArray(t.videos.by[k])) t.videos.by[k][0]=0; }
+  }
+  applyData(DATA);   // rebuild TODAY (header, date label, pace/workday math) on the new day
+  return true;
+}
 const STORE_NAMES = { LFS:'Lewis Ford', LCD:'Lewis CDJR', SFS:'Springdale Ford' };
 
 /* ============ helpers ============ */
@@ -298,6 +321,7 @@ function centralNow(){
 }
 function updateApptChips(){
   if(!DATA) return;
+  if(rollDay()){ mount(); return; }   // crossed midnight since the feed's day: roll to the new day and rebuild
   const now = centralNow(), p = DATA.period, dataYmd = p.year*10000 + p.month*100 + p.day;
   document.querySelectorAll('.apchip').forEach(el=>{
     const t = el.dataset.t; if(t==='') return;               // no time set: stays Upcoming
@@ -509,6 +533,7 @@ const qs=new URLSearchParams(location.search);
 let cur=-1, start=0, paused=qs.has('pause'), pausedAt=0;
 const screensEl=document.getElementById('screens'), tabsEl=document.getElementById('tabs');
 function mount(){
+  rollDay();
   const keep = cur>=0 && SCREENS[cur] ? SCREENS[cur].id : null;
   build();
   screensEl.innerHTML=''; tabsEl.innerHTML='';
