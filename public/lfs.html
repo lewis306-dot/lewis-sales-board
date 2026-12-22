@@ -86,18 +86,12 @@ body.cursor{cursor:default}
 .ap .cu{font:700 22px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ap .cu span{font:500 14px var(--body);color:var(--mute);margin-left:8px}
 .ap .vh{grid-column:2/4;font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.soldp{display:flex;flex-direction:column;flex:1;min-height:0}
-.soldview{overflow:hidden;flex:1;min-height:0;position:relative}
-.streetsec{border-top:2px solid var(--line2);margin-top:10px;padding-top:6px;flex:none}
-.streetlab{font:700 15px var(--cond);letter-spacing:1.5px;color:var(--mute);margin-bottom:2px}
-.soldtrack{will-change:transform}
-.soldtrack.scrolling{animation:soldScroll var(--soldDur,14s) ease-in-out infinite alternate}
-@keyframes soldScroll{0%,15%{transform:translateY(0)}85%,100%{transform:translateY(calc(-1*var(--soldShift,0px)))}}
+.apsum{display:flex;gap:16px;font:500 16px var(--body);color:#bbb;margin:-2px 0 4px}.apsum b{font:700 20px var(--cond);color:#fff}
 .more{font:500 15px var(--body);color:var(--mute);padding-top:8px;border-top:1px solid var(--line)}
 .sd{padding:9px 0;border-top:1px solid var(--line)}
 .sd .vh2{font:700 21px var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd .cs2{font:500 14px var(--body);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
+.today{display:flex;flex-direction:column;flex:1;min-height:0}
 .empty{color:var(--mute);font:500 20px var(--body);padding:12px 2px}
 .ftr{position:absolute;left:40px;right:40px;bottom:18px;height:36px;display:flex;align-items:center;gap:24px;font:500 16px var(--body);color:var(--mute)}
 .ftr .src{margin-left:auto;text-align:right}
@@ -125,30 +119,6 @@ body.cursor{cursor:default}
 .nextline b{font:700 26px var(--cond);color:#fff}
 .apstats.act .apstat{padding:10px 18px}
 .apstats.act .v{font-size:48px}
-/* phones and iPads: a stacked, scrolling layout (class set on body by scale()) */
-html:has(body.phone),html:has(body.phone) body{height:auto;overflow:visible}
-body.phone{cursor:default}
-body.phone #stage{position:static;width:auto;height:auto;min-height:100vh;transform:none!important;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-body.phone .hdr{position:static;height:auto;flex-wrap:wrap;gap:10px 16px}
-body.phone .brand .sm{font-size:12px;letter-spacing:2px} body.phone .brand .lg{font-size:30px}
-body.phone .month{flex-basis:100%;order:3;gap:8px}
-body.phone .month .mname{font-size:22px} body.phone .month .day,body.phone .month .left{font-size:15px} body.phone .month .left b{font-size:17px}
-body.phone .snap{margin-left:auto;font-size:13px;padding:5px 12px;letter-spacing:1.5px}
-body.phone .clock{display:none}
-body.phone .main{position:static;display:flex;flex-direction:column;gap:14px;height:auto}
-body.phone .side{order:-1;gap:14px}
-body.phone .panel{padding:14px 16px;overflow:visible}
-body.phone .ptitle h2{font-size:22px} body.phone .ptitle .meta{display:none}
-body.phone .memo.lab{font-size:15px} body.phone .memo.big{font-size:96px;margin:8px 0 2px} body.phone .memo.big small{font-size:22px}
-body.phone .kv{font-size:15px;padding:8px 0} body.phone .kv b{font-size:24px}
-body.phone .lst td{font-size:18px;height:44px}
-body.phone .apstats{flex-wrap:wrap} body.phone .apstat{flex:1 1 40%;padding:10px 14px} body.phone .apstat .v{font-size:40px}
-body.phone .apcols{grid-template-columns:1fr}
-body.phone .apbig{grid-template-columns:84px minmax(0,1fr) auto} body.phone .apbig .tm{font-size:24px} body.phone .apbig .cu{font-size:22px}
-body.phone .nextline{font-size:17px} body.phone .nextline b{font-size:20px}
-body.phone .msg{position:static;padding:40px 10px}
-body.phone .ftr{position:static;height:auto;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px}
-body.phone .ftr .src{margin-left:0;text-align:left}
 </style>
 </head>
 <body>
@@ -214,7 +184,9 @@ const p=Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone:'America/C
 return { ymd:+p.year*10000 + +p.month*100 + +p.day, min:(+p.hour)*60 + +p.minute };
 }
 function updateApptChips(){
-if(!DATA) return; const now=centralNow(), p=DATA.period, d=p.year*10000+p.month*100+p.day;
+if(!DATA) return;
+if(rollDay()){ render(); return; } // crossed midnight since the feed's day: roll to the new day and rebuild
+const now=centralNow(), p=DATA.period, d=p.year*10000+p.month*100+p.day;
 document.querySelectorAll('.apchip').forEach(el=>{ const t=el.dataset.t; if(t==='') return;
 const past = d<now.ymd || (d===now.ymd && +t<now.min);
 el.classList.toggle('pastdue',past); el.classList.toggle('y',!past); el.textContent=past?'Past due':'Upcoming'; });
@@ -226,6 +198,20 @@ const rows=[...document.querySelectorAll('.apbig')];
 const nx=rows.find(el=>{ const t=el.dataset.t; return t!=='' && t!==undefined && +t>=now.min && !el.classList.contains('done'); });
 if(nx){ nx.classList.add('isnext'); const tag=document.createElement('span'); tag.className='chip next nexttag'; tag.textContent='Next up'; const cu=nx.querySelector('.cu'); if(cu) cu.appendChild(tag); }
 }
+}
+// Midnight rollover: once the Central date passes the feed's day, present the new day with today's
+// panels emptied (waiting on the morning upload). MTD figures stay at the latest feed values.
+function rollDay(){
+if(!DATA) return false;
+const now=centralNow(), p=DATA.period;
+if(now.ymd <= p.year*10000+p.month*100+p.day) return false;
+DATA.period={year:Math.floor(now.ymd/10000), month:Math.floor(now.ymd/100)%100, day:now.ymd%100};
+DATA.sold=[]; DATA.appts=[];
+if(DATA.crmAppts) DATA.crmAppts=[];
+const zt=o=>{['callsOut','callsIn','texts','emails','videos','tasks'].forEach(k=>{ if(k in o) o[k]=0; });};
+(DATA.people||[]).forEach(zt); (DATA.house||[]).forEach(zt);
+if(DATA.crm) DATA.crm=null; // activities strip falls back to the (zeroed) per-person sums
+return true;
 }
 function hasTrade(x){ const t=x.trade; if(t===null||t===undefined||t==='') return false; if(typeof t==='number') return t>0; return !/^(no|false|0|—|-)$/i.test(String(t).trim()); }
 
@@ -308,27 +294,35 @@ const novTotal=storePeople().reduce((a,x)=>a+(num(x.novTotal)||0),0);
 const novAtPoint = w.total? novTotal*w.elapsed/w.total : 0;
 const diff = total - novAtPoint;
 const sold=lfsSold();
-const streetMtd = DATA.street?.mtd?.[CONFIG.store] ?? null;
-const streetToday = (DATA.street?.today||[]).filter(x=>x.store===CONFIG.store);
-const g=num(st.goal) ?? num(CONFIG.goal);
+const appts=lfsAppts();
+const apShown=appts.filter(isShown).length;
+const g=num(CONFIG.goal);
 const memo=`<div class="panel memo"><div class="lab">Lewis Ford · total deals</div>
 <div class="big">${fmt(total)}<small>MTD</small></div>
 <div class="kv"><span>On pace for <span class="dim">(working days)</span></span><b>${proj.toFixed(0)}</b></div>
 ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Need a day</span><b>${w.remaining?Math.max(0,(g-total)/w.remaining).toFixed(1):'-'}</b></div>`
 :`<div class="kv"><span>Goal</span><span style="font:600 15px var(--cond);letter-spacing:1.5px;color:var(--yellow)">GOAL NOT SET</span></div>`}
 <div class="kv"><span>Sold today</span><b class="${sold.length?'g':''}">${sold.length}</b></div>
-${streetMtd?`<div class="kv"><span>Street purchases</span><b>${streetMtd}</b></div>`:''}
 <div class="kv"><span>${cap(prevName)} total</span><b>${fmt(novTotal)}</b></div>
 <div class="kv"><span>vs ${cap(prevName)} at this point</span><b class="${diff>=0?'up':'down'}">${diff>=0?'+':'-'}${Math.abs(diff).toFixed(1)}</b></div>
 <div class="kv" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span>New vs used</span><b>${total?Math.round(sNew/total*100):0}%<small>new</small></b></div>
 <div class="share"><i style="width:${total?sNew/total*100:0}%;background:var(--red)"></i><i style="width:${total?sUsed/total*100:0}%;background:#6a6a70"></i><i style="width:${total?sBlank/total*100:0}%;background:#333"></i></div>
 <div class="legend"><span><i style="background:var(--red)"></i>New ${fmt(sNew)}</span><span><i style="background:#6a6a70"></i>Used ${fmt(sUsed)}</span>${sBlank?`<span><i style="background:#333"></i>Other ${fmt(sBlank)}</span>`:''}</div></div>
 </div>`;
-const soldHtml = sold.length ? sold.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
+const maxSold=4, soldList=sold.slice(0,maxSold);
+const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
++(sold.length>maxSold?`<div class="more">+${sold.length-maxSold} more today</div>`:'')
 : '<div class="empty">No Lewis Ford sales yet today</div>';
+const maxAp=5, apList=appts.slice(0,maxAp);
+const apHtml = appts.length ? `<div class="apsum"><span><b>${appts.length}</b> set</span><span><b class="g">${apShown}</b> shown</span><span><b>${Math.round(apShown/appts.length*100)}%</b> show rate</span></div>
+${apList.map(x=>`<div class="ap"><div class="tm">${esc(x.checkIn||'—')}</div><div class="cu">${esc(x.customer||'Customer')}<span>${esc(x.sp||'')}</span></div>${apptChip(x)}${x.vehicle?`<div class="vh">${esc(x.vehicle)}</div>`:''}</div>`).join('')}
+<div class="more">Full appointment list on page 2 →</div>`
+: '<div class="empty">No Lewis Ford appointments set for today</div>';
+
 return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings</h2><div class="meta">Lewis Ford Sales · all salespeople · split deals = 0.5</div></div>${tbl}</div>
 <div class="side">${memo}
-<div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div><div class="soldview"><div class="soldtrack">${soldHtml}</div></div>${streetToday.length?`<div class="streetsec"><div class="streetlab">Street purchases today</div>${streetToday.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">from ${esc(x.customer||'Customer')} · ${esc(x.sp||'')}</div></div>`).join('')}</div>`:''}</div>
+<div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div>${soldHtml}</div>
+<div class="panel today"><div class="ptitle"><h2>Appointments today</h2></div>${apHtml}</div>
 </div>`;
 }
 
@@ -393,12 +387,10 @@ main.style.gridTemplateColumns = pg.one ? '1fr' : '';
 document.getElementById('dots').innerHTML = `<span>PAGE ${pageIdx+1} · ${pg.label}</span>`+PAGES.map((_,j)=>`<i class="${j===pageIdx?'on':''}"></i>`).join('');
 updateApptChips();
 }
-/* Sold-list auto-scroll: when the sold list is taller than its allotted area, ping-pong scroll it. */
-function fitSoldScroll(){document.querySelectorAll('.soldview').forEach(v=>{const t=v.querySelector('.soldtrack');if(!t)return;const shift=t.scrollHeight-v.clientHeight;if(shift>4){t.style.setProperty('--soldShift',shift+'px');t.style.setProperty('--soldDur',Math.max(9,Math.round(shift/18))+'s');t.classList.add('scrolling');}else{t.classList.remove('scrolling');}})}
 function render(){
+rollDay();
 header();
 showPage(pageIdx);
-requestAnimationFrame(fitSoldScroll);
 document.getElementById('src').textContent = `Tekion Sales Board feed · Lewis Ford Sales · updated ${DATA.snap?.deals||''} ${DATA.period.month}/${DATA.period.day}`;
 document.body.classList.toggle('isSample', isSample);
 freshness();
@@ -419,17 +411,12 @@ if(d && d.people){ isSample=false; const stamp=d.receivedAt||d.asOf; if(stamp!==
 }catch(e){ /* keep last good data */ }
 freshness();
 }
-const PHONE = matchMedia('(max-width: 900px), (max-height: 500px), (hover: none) and (pointer: coarse) and (max-width: 1600px)');
 function scale(){
-const st=document.getElementById('stage');
-const phone=PHONE.matches;
-document.body.classList.toggle('phone', phone);
-if(phone){ st.style.transform=''; requestAnimationFrame(fitSoldScroll); return; }
 const s=Math.min(innerWidth/1920, innerHeight/1080);
+const st=document.getElementById('stage');
 st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;
-requestAnimationFrame(fitSoldScroll);
+document.body.classList.toggle('phone', innerWidth<760 || innerHeight>innerWidth*1.05);
 }
-PHONE.addEventListener('change', scale);
 let pressT=null;
 document.addEventListener('mousedown', ()=>{ pressT=Date.now(); });
 document.addEventListener('mouseup', ()=>{ if(pressT && Date.now()-pressT>600) document.body.classList.toggle('cursor'); pressT=null; });
@@ -438,7 +425,7 @@ DATA=SAMPLE; isSample=true; render(); startFlip(); tickClock();
 setInterval(tickClock, 10000);
 setInterval(updateApptChips, 60000);
 setInterval(poll, CONFIG.feed.pollMinutes*60000);
-poll(); scale(); addEventListener('resize', ()=>{ scale(); fitSoldScroll(); });
+poll(); scale(); addEventListener('resize', scale);
 </script>
 </body>
 </html>
