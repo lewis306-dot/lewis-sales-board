@@ -209,6 +209,12 @@ html.phone body{overflow-x:hidden;cursor:default}
 @media (max-width:599px){ .phone .phHide{display:none} }
 @media (min-width:600px){ .phone .tiles{grid-template-columns:repeat(4,1fr)!important} .phone .lb{display:grid;grid-template-columns:1fr 1fr}
   .phone .plist{display:grid;grid-template-columns:1fr 1fr;column-gap:22px} .phone .plist .pr.lead{margin:0;padding:10px} }
+
+/* ===== Phone sideways scroll for standings (Dec 22, 2026, Shelby's choice): 18 columns keep TV size; the panel scrolls sideways ===== */
+.phone .panel:has(.st){overflow-x:auto;-webkit-overflow-scrolling:touch}
+.phone .panel:has(.st) .ptitle{position:sticky;left:0}
+.phone .panel:has(.st) .fnote{position:sticky;left:0}
+.phone .st{min-width:1120px}
 </style>
 </head>
 <body>
