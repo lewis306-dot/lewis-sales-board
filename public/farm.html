@@ -181,6 +181,26 @@ body.cursor{cursor:default}
 .card .ct{grid-row:3;grid-column:2/4}.card .ct em{font:700 11px var(--cond);letter-spacing:1.5px;text-transform:uppercase;color:#ddd;font-style:normal}
 .card .bar{grid-column:2/4;grid-row:4;height:8px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Phone standings table fit (prepared Dec 22, 2026): TV colgroup is 1002px + name, panel clips overflow — force to phone width, phone only ===== */
+.phone .main,.phone .panel,.phone .board{min-width:0}
+.phone .st{table-layout:fixed;width:100%}
+.phone .st col:nth-child(1){width:7%!important}
+.phone .st col:nth-child(2){width:23%!important}
+.phone .st col:nth-child(3){width:9%!important}
+.phone .st col:nth-child(4){width:7%!important}
+.phone .st col:nth-child(5){width:8%!important}
+.phone .st col:nth-child(6){width:7%!important}
+.phone .st col:nth-child(7){width:9%!important}
+.phone .st col:nth-child(8){width:8%!important}
+.phone .st col:nth-child(9){width:9%!important}
+.phone .st col:nth-child(10){width:7%!important}
+.phone .st col:nth-child(11){width:6%!important}
+.phone .st th{font-size:10px;letter-spacing:.5px;padding:0 1px 6px;white-space:normal;overflow:hidden}
+.phone .st td{font-size:15px;padding:5px 1px;overflow:hidden}
+.phone .st td small{font-size:11px}
+.phone .nm{font-size:18px;gap:7px}
+.phone .rk{width:28px;height:28px;font-size:17px;border-width:2px}
 </style>
 </head>
 <body>
