@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>LFS Service Appointment Dashboard</title>
 <meta name="claude:search" content="A dark TV display board for the LFS service department, with the Lewis logo centered at the top, showing the day's service appointments. Seven count tiles stay at the top while one list of customers, assigned service advisors, vehicles and appointment times scrolls slowly in a loop that begins at the next upcoming appointment, with Express Lane and Mobile tags. Also called a service drive board, appointment board or service lane display. From 5:15 PM it switches to the next open day's schedule under a red date banner, skipping Sundays and holidays. Shows live Tekion data.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&family=Roboto+Slab:wght@500&display=swap">
@@ -97,7 +97,7 @@ h1{grid-column:1;grid-row:1;font-size:3.6rem;line-height:1;margin:0;white-space:
 #dots i.on{background:var(--ink);border-color:var(--ink)}
 #lockmsg{min-height:1.4em;color:#FCA5A5;font-size:max(16px,2rem)}
 #pad{display:grid;grid-template-columns:repeat(3,max(84px,12rem));grid-gap:max(8px,1rem);margin-top:max(8px,1rem)}
-#pad button{height:max(56px,7.4rem);border:max(2px,.25rem) solid transparent;border-radius:max(8px,.8rem);background:var(--panel);color:var(--ink);font:700 max(28px,4rem)/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;cursor:pointer}
+#pad button{touch-action:manipulation;height:max(56px,7.4rem);border:max(2px,.25rem) solid transparent;border-radius:max(8px,.8rem);background:var(--panel);color:var(--ink);font:700 max(28px,4rem)/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;cursor:pointer}
 #pad button.w{font-size:max(18px,2.4rem);color:var(--second)}
 #pad button:hover{background:#334155}#pad button:focus{outline:none;border-color:var(--ink);background:#334155}
 </style>
