@@ -169,6 +169,27 @@ html.phone body{overflow-x:hidden;cursor:default}
 .phone .ftr .src{margin-left:0;text-align:left}
 .phone .msg{position:static;padding:40px 10px;font-size:22px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Phone standings table fit (Dec 22, 2026): the TV colgroup is 822px + name — force it to the phone's width ===== */
+.phone .main,.phone .panel,.phone .board{min-width:0}
+.phone .st{table-layout:fixed;width:100%}
+.phone .st col:nth-child(1){width:8%!important}
+.phone .st col:nth-child(2){width:25%!important}
+.phone .st col:nth-child(3){width:11%!important}
+.phone .st col:nth-child(4){width:8%!important}
+.phone .st col:nth-child(5){width:8%!important}
+.phone .st col:nth-child(6){width:8%!important}
+.phone .st col:nth-child(7){width:9%!important}
+.phone .st col:nth-child(8){width:7%!important}
+.phone .st col:nth-child(9){width:8%!important}
+.phone .st col:nth-child(10){width:8%!important}
+.phone .st th{font-size:10px;letter-spacing:.5px;padding:0 1px 6px;white-space:normal}
+.phone .st td{font-size:15px;padding:5px 1px;overflow:hidden}
+.phone .st td.l{overflow:hidden}
+.phone .nm{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;gap:6px}
+.phone .nm .chip{font-size:9px;padding:2px 5px;letter-spacing:.5px}
+.phone .units{font-size:21px!important}
+.phone .st td small{font-size:11px}
 </style>
 </head>
 <body>
