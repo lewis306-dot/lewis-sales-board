@@ -161,6 +161,16 @@ const drawEntry=function(msg){
 const lock=function(){
   locked=true; entry=""; token=""; try{localStorage.removeItem(TOKEN_AT)}catch(e){}
   FEED={days:{}}; shown=""; el("lock").hidden=false; drawEntry(); tellMaster();
+  openFromLink();
+};
+/* TVs: ?key=CODE in the address opens the board without anyone typing (added for TV Control). Tried once per page load. */
+let linkTried=false;
+const openFromLink=function(){
+  const m=/[?&]key=(\d{5})(&|$)/.exec(location.search);
+  if(linkTried||!m) return;
+  linkTried=true;
+  fetch("/.netlify/functions/service-unlock",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pin:m[1]})})
+    .then(function(r){return r.ok?r.json():{}}).then(function(d){if(d.token&&locked) unlock(d.token)}).catch(function(){});
 };
 const unlock=function(t){
   token=t; try{localStorage.setItem(TOKEN_AT,t)}catch(e){}
