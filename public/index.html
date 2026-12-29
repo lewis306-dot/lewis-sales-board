@@ -474,10 +474,11 @@ DATA.sold.forEach(s=>{
     let extra='';
     if(last && spare>280){
       const ap=DATA.appts.filter(x=>x.store===code).sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn));
+      const ldV=(v)=> v===null||v===undefined?'–':v;
       const vs=DATA.visits.filter(x=>x.store===code).sort((a,b)=>toMin(a.checkIn)-toMin(b.checkIn));
       const li=(rows)=>rows.length?`<table class="lst" style="--lh:52px">${rows.join('')}</table>`:'<div class="empty">None today</div>';
       extra=`<div class="lay tvOnly" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px">
-        <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Appointments today</h2></div>${li(ap.map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td><span class="v">${esc(custName(x.customer))}</span><span class="c">${esc(x.vehicle||'')}</span></td><td>${esc(x.sp)}</td><td class="r" style="width:120px">${apptChip(x)}</td></tr>`))}</div>
+        <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Internet / OEM leads</h2></div><div class="kv"><span>Leads today</span><b>${ldV(DATA.leads?.[code]?.today)}</b></div><div class="kv"><span>Leads MTD</span><b>${ldV(DATA.leads?.[code]?.mtd)}</b></div><div class="kv"><span>Avg days to close</span><b>${ldV(DATA.leads?.[code]?.avgDays)}</b></div><div class="fnote" style="margin-top:10px">Internet + OEM source leads. Avg days to close = lead created → sold, for Internet/OEM leads sold this month.</div></div>
         <div><div class="ptitle" style="margin-bottom:6px"><h2 style="font-size:24px">Showroom today</h2></div>${li(vs.map(x=>`<tr><td class="t">${x.checkIn?esc(x.checkIn):'<span class="dim">—</span>'}</td><td>${esc(custName(x.customer))}</td><td>${esc(x.sp)}</td><td style="color:#bbb;font-weight:500">${esc(x.source)}</td><td class="r" style="width:84px">${x.status==='SOLD'?'<span class="chip sold">Sold</span>':x.checkOut==='(open)'?'<span class="chip y">Open</span>':'<span class="chip gr">✓ Done</span>'}</td></tr>`))}</div></div>`;
     }
     const html = `<div class="lay" style="display:grid;grid-template-columns:1fr 400px;gap:22px;height:100%">
