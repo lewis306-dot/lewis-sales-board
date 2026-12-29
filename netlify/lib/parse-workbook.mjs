@@ -221,6 +221,21 @@ export async function parseWorkbook(buffer, { receivedAt = new Date().toISOStrin
   if (stm) { street.mtd = { LFS: +stm[1], LCD: +stm[2], SFS: +stm[3] }; }
   if (tbl[3] !== undefined) street.today.push(...readTable(tbl[3], (r, sc) => ({ store: sc, customer: str(r[1]), sp: str(r[2]), vehicle: str(r[3]) })));
 
+  // Internet/OEM leads per store (added Dec 29, 2026, Shelby — replaces the page-1 Appointments panel on the sales boards):
+  // "LEADS (LFS) — Dec 29: Internet/OEM leads today 4, MTD 61, Avg days to close 6.2."
+  // Avg days to close = average days from lead creation to sold date, Internet/OEM leads sold MTD.
+  const leads = {};
+  for (const s of STORES) {
+    const l = line(new RegExp(`^LEADS \\(${s}\\)`, 'i'));
+    if (!l) continue;
+    const grab = re => { const m = l.match(re); return m ? +m[1] : null; };
+    leads[s] = {
+      today: grab(/leads today\s+(\d+)/i),
+      mtd: grab(/,\s*MTD\s+(\d+)/i),
+      avgDays: grab(/avg days to close\s+([\d.]+)/i),
+    };
+  }
+
   // asOf: the deals snapshot time in Central time
   let asOf = receivedAt;
   if (snap.deals) {
@@ -237,6 +252,6 @@ export async function parseWorkbook(buffer, { receivedAt = new Date().toISOStrin
   }
   if (!people.length) throw new Error('No salesperson rows found on the Sales Board sheet.');
 
-  return { schema: 1, source: 'workbook', asOf, receivedAt, period, snap, stores, people, house, sold, appts, visits, today, crm: Object.keys(crm).length ? crm : null, crmAppts, street, warnings };
+  return { schema: 1, source: 'workbook', asOf, receivedAt, period, snap, stores, people, house, sold, appts, visits, today, crm: Object.keys(crm).length ? crm : null, crmAppts, street, leads: Object.keys(leads).length ? leads : null, warnings };
 }
 function sum(list, k) { return list.reduce((a, p) => a + (Number(p[k]) || 0), 0); }
