@@ -394,15 +394,13 @@ const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2"
 : '<div class="empty">No Lewis Ford sales yet today</div>';
 const ld=(DATA.leads&&DATA.leads[CONFIG.store])||null;
 const ldV=(v,dash)=> v===null||v===undefined? (dash||'–') : v;
-const leadsHtml = `<div class="kv"><span>Leads today</span><b>${ldV(ld&&ld.today)}</b></div>
-<div class="kv"><span>Leads MTD</span><b>${ldV(ld&&ld.mtd)}</b></div>
-<div class="kv"><span>Avg days to close</span><b>${ldV(ld&&ld.avgDays)}</b></div>
-<div class="fnote" style="margin-top:10px">Internet + OEM source leads. Avg days to close = lead created → sold, for Internet/OEM leads sold this month.</div>`;
+const leadsHtml = `<div class="apsum" style="gap:20px"><span>Today <b>${ldV(ld&&ld.today)}</b></span><span>MTD <b>${ldV(ld&&ld.mtd)}</b></span><span>Avg days to close <b>${ldV(ld&&ld.avgDays)}</b></span></div>
+<div class="fnote">Internet + OEM leads · avg days = created → sold (sold MTD).</div>`;
 
 return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings</h2><div class="meta">Lewis Ford Sales · all salespeople · split deals = 0.5</div></div>${tbl}</div>
 <div class="side">${memo}
-<div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div>${soldHtml}</div>
-<div class="panel today"><div class="ptitle"><h2>Internet / OEM leads</h2></div>${leadsHtml}</div>
+<div class="panel today"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div>${soldHtml}</div>
+<div class="panel"><div class="ptitle"><h2>Internet / OEM leads</h2></div>${leadsHtml}</div>
 </div>`;
 }
 
