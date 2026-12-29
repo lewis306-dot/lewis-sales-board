@@ -347,6 +347,14 @@ el.classList.toggle('stale', h>=CONFIG.feed.staleHours && h<CONFIG.feed.oldHours
 el.classList.toggle('old', h>=CONFIG.feed.oldHours);
 }
 
+function leadsHtml(){
+const ld=(DATA.leads&&DATA.leads[CONFIG.store])||null;
+const ldV=(v)=> v===null||v===undefined? '–' : v;
+return `<div class="kv"><span>Leads today</span><b>${ldV(ld&&ld.today)}</b></div>
+<div class="kv"><span>Leads MTD</span><b>${ldV(ld&&ld.mtd)}</b></div>
+<div class="kv"><span>Avg days to close</span><b>${ldV(ld&&ld.avgDays)}</b></div>
+<div class="fnote" style="margin-top:10px">Internet + OEM source leads for ${esc(STORE_NAMES[CONFIG.store]||CONFIG.store)}. Avg days to close = lead created → sold, for Internet/OEM leads sold this month.</div>`;
+}
 function renderStandings(){
 const rows=farmRows(), w=workdayStats();
 const top=Math.max(...rows.map(r=>r.used),1);
@@ -418,6 +426,7 @@ ${g?`<div class="kv"><span>Goal</span><b>${g}</b></div><div class="kv"><span>Nee
 <div class="legend"><span><i style="background:var(--red)"></i>Farm ${fmt(total)}</span><span><i style="background:#6a6a70"></i>Rest of store ${fmt(others)}</span></div></div>
 </div>
 <div class="panel soldp"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} pre-owned</div></div><div class="soldview"><div class="soldtrack">${soldHtml}</div></div></div>
+<div class="panel today"><div class="ptitle"><h2>Internet / OEM leads</h2></div>${leadsHtml()}</div>
 </div>`;
 }
 
