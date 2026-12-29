@@ -392,16 +392,17 @@ const maxSold=4, soldList=sold.slice(0,maxSold);
 const soldHtml = sold.length ? soldList.map(x=>`<div class="sd"><div class="vh2">${esc(x.vehicle||'Vehicle')}</div><div class="cs2">${esc(x.customer||'Customer')} · ${esc(x.who)}${x.stock?` · Stock ${esc(x.stock)}`:''}${hasTrade(x)?' · ⇄ Trade':''}</div></div>`).join('')
 +(sold.length>maxSold?`<div class="more">+${sold.length-maxSold} more today</div>`:'')
 : '<div class="empty">No Lewis Ford sales yet today</div>';
-const maxAp=5, apList=appts.slice(0,maxAp);
-const apHtml = appts.length ? `<div class="apsum"><span><b>${appts.length}</b> set</span><span><b class="g">${apShown}</b> shown</span><span><b>${Math.round(apShown/appts.length*100)}%</b> show rate</span></div>
-${apList.map(x=>`<div class="ap"><div class="tm">${esc(x.checkIn||'—')}</div><div class="cu">${esc(x.customer||'Customer')}<span>${esc(x.sp||'')}</span></div>${apptChip(x)}${x.vehicle?`<div class="vh">${esc(x.vehicle)}</div>`:''}</div>`).join('')}
-<div class="more">Full appointment list on page 2 →</div>`
-: '<div class="empty">No Lewis Ford appointments set for today</div>';
+const ld=(DATA.leads&&DATA.leads[CONFIG.store])||null;
+const ldV=(v,dash)=> v===null||v===undefined? (dash||'–') : v;
+const leadsHtml = `<div class="kv"><span>Leads today</span><b>${ldV(ld&&ld.today)}</b></div>
+<div class="kv"><span>Leads MTD</span><b>${ldV(ld&&ld.mtd)}</b></div>
+<div class="kv"><span>Avg days to close</span><b>${ldV(ld&&ld.avgDays)}</b></div>
+<div class="fnote" style="margin-top:10px">Internet + OEM source leads. Avg days to close = lead created → sold, for Internet/OEM leads sold this month.</div>`;
 
 return `<div class="panel board"><div class="ptitle"><h2>${cap(mName)} standings</h2><div class="meta">Lewis Ford Sales · all salespeople · split deals = 0.5</div></div>${tbl}</div>
 <div class="side">${memo}
 <div class="panel"><div class="ptitle"><h2>Sold today</h2><div class="meta">${sold.length} total</div></div>${soldHtml}</div>
-<div class="panel today"><div class="ptitle"><h2>Appointments today</h2></div>${apHtml}</div>
+<div class="panel today"><div class="ptitle"><h2>Internet / OEM leads</h2></div>${leadsHtml}</div>
 </div>`;
 }
 
