@@ -137,6 +137,9 @@ const closed = function(d){
   return CLOSED_DAYS.indexOf(d.getDay())>=0||CLOSED_DATES.indexOf(ymd)>=0;
 };
 let FEED={days:{}};
+const A_MONTH = new URLSearchParams(location.search).get("month") || "";
+const A_RANGE = new URLSearchParams(location.search).get("range") || "";
+
 let noteText="Loading live data\u2026";
 const ymdOf=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
 const getSchedule=function(date,ahead){
@@ -210,7 +213,7 @@ addEventListener("keydown",function(e){
 const loadFeed=function(){
   if(!token){if(!locked) lock(); return}
   const used=token;
-  fetch("/.netlify/functions/service-board",{cache:"no-store",headers:{"x-view-token":used}})
+  fetch(A_MONTH?"/.netlify/functions/service-archive?month="+A_MONTH+(A_RANGE?"&range="+A_RANGE:""):"/.netlify/functions/service-board",{cache:"no-store",headers:{"x-view-token":used}})
     .then(function(r){
       if(r.status===401){if(used===token) lock(); return}      /* password changed: ask again */
       if(!r.ok) throw new Error("feed "+r.status);
@@ -316,11 +319,17 @@ const tick=function(){
   const d=new Date(), hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
   $("clock").textContent=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   /* A closed day always shows the next open day; otherwise the switch time decides (T flips it for a preview) */
-  const isAhead=closed(d)||(hm>=SWITCH_AT)!==preview;
+  let isAhead=closed(d)||(hm>=SWITCH_AT)!==preview;
   let step=isAhead?1:0;
   const plus=function(n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
   if(isAhead) while(step<14&&closed(plus(step))) step++;
-  const day=plus(step);
+  let day=plus(step);
+  if(A_MONTH){ /* archive mode: pin the board to the archived day (the range end, else the month's last captured day) */
+    const kd=Object.keys(FEED.days).filter(function(x){return x.indexOf(A_MONTH)===0}).sort();
+    const pin=A_RANGE?A_RANGE.split("_")[1]:(kd.length?kd[kd.length-1]:"");
+    if(pin){ day=new Date(pin+"T12:00:00"); isAhead=false; }
+  }
+
 
   /* "Tomorrow" only when it really is; Saturday night's jump to Monday says "Next up" */
   const text=isAhead?(step===1?"Tomorrow: ":"Next up: ")+longDate(day):"";
@@ -344,6 +353,64 @@ loadFeed();
 addEventListener("claude:export",function(e){e.detail.setRows("#track",APPTS.map(function(a){
   return {Customer:a.customer,Advisor:a.advisor||"",Vehicle:a.vehicle,Label:TAG[a.type]||"",Time:clock12(a.time)}}))});
 }
+</script>
+
+<style>
+#abar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(1060px,94vw);background:rgba(16,18,24,.96);color:#e8eaf2;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 14px;font:13px/1.45 -apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#abar b{font-size:13px}#abar .tag{background:#f5b942;color:#191204;border-radius:99px;padding:1px 8px;font-weight:700;font-size:11px}
+#abar a{color:#9ec2ff}#abar input{background:#1d2027;color:#e8eaf2;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 6px;font:inherit;color-scheme:dark}
+#abar button{background:#f5b942;color:#191204;border:0;border-radius:8px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+#abar .msg{opacity:.85}
+</style>
+<script>
+(function(){
+var qs=new URLSearchParams(location.search), M=qs.get('month'); if(!M) return;
+var RANGE=qs.get('range')||'', KEY=qs.get('key')||'', FN='/.netlify/functions/service-archive';
+var TOK=''; try{TOK=localStorage.getItem('lfs-service-token')||''}catch(e){}
+var ARCH=FN+'?month='+M+(RANGE?'&range='+RANGE:'');
+var bar=document.createElement('div'); bar.id='abar';
+var mname=new Date(M+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+var lastDay=new Date(+M.slice(0,4),+M.slice(5,7),0).getDate(), maxD=M+'-'+String(lastDay).padStart(2,'0');
+function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]})}
+function q(extra){return '?month='+M+(extra||'')+(KEY?'&key='+encodeURIComponent(KEY):'')}
+function links(list){
+  var h='<a href="'+q()+'">Final snapshot</a>';
+  (list||[]).forEach(function(r){var v=r.start+'_'+r.end, on=RANGE===v;
+    h+=' \u00b7 '+(on?'<b>'+esc(r.start.slice(5))+' \u2013 '+esc(r.end.slice(5))+'</b>':'<a href="'+q('&range='+v)+'">'+esc(r.start.slice(5))+' \u2013 '+esc(r.end.slice(5))+'</a>');});
+  return h;
+}
+function draw(list,msg){
+  bar.innerHTML='<b>Previous month \u2014 '+esc(mname)+'</b><span class="tag">'+(RANGE?'RECALCULATED '+esc(RANGE.replace('_',' \u2013 ')):'FINAL SNAPSHOT')+'</span><span>'+links(list)+'</span>'+
+  '<label>From <input type="date" id="ab-from" min="'+M+'-01" max="'+maxD+'"></label><label>To <input type="date" id="ab-to" min="'+M+'-01" max="'+maxD+'"></label>'+
+  '<button id="ab-go" type="button">Recalculate</button><span class="msg" id="ab-msg">'+esc(msg||'')+'</span><span class="msg">The board shows the last day of the range.</span>';
+  document.getElementById('ab-go').onclick=async function(){
+    var s=document.getElementById('ab-from').value, e=document.getElementById('ab-to').value, m=document.getElementById('ab-msg');
+    if(!s||!e||s>e){m.textContent='Pick a start and end date inside '+mname+'.';return}
+    m.textContent='Requesting\u2026';
+    try{
+      var tk=''; try{tk=localStorage.getItem('lfs-service-token')||''}catch(x){}
+      var r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json','x-view-token':tk},body:JSON.stringify({type:'recalc-request',month:M,start:s,end:e})});
+      var o=await r.json().catch(function(){return{}});
+      if(!r.ok) throw new Error(o.error||'Request failed.');
+      m.textContent='Recalculation requested for '+s+' \u2013 '+e+'. It runs within about 15 minutes during board hours \u2014 this page will switch to it when ready.';
+      watch(s+'_'+e);
+    }catch(x){m.textContent=x.message}
+  };
+}
+function watch(want){
+  var iv=setInterval(async function(){
+    try{var tk=''; try{tk=localStorage.getItem('lfs-service-token')||''}catch(x){}
+      var r=await fetch(ARCH+'&list=1',{headers:{'x-view-token':tk}}); var o=await r.json();
+      if(o.recalcs&&o.recalcs.some(function(x){return x.start+'_'+x.end===want})){clearInterval(iv); location.search=q('&range='+want);}
+    }catch(e){}
+  },60000);
+}
+(async function(){
+  document.body.appendChild(bar); draw([]);
+  try{var tk=''; try{tk=localStorage.getItem('lfs-service-token')||''}catch(x){}
+    var r=await fetch(ARCH+'&list=1',{headers:{'x-view-token':tk}}); var o=await r.json(); draw(o.recalcs||[]);}catch(e){}
+})();
+})();
 </script>
 </body>
 </html>
