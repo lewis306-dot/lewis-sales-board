@@ -242,7 +242,8 @@ feed: {pollMinutes:5,staleHours:2.5,oldHours:6}
 // it shows the sample below and says so in the footer.
 const SAMPLE = {"schema":1,"source":"sample","asOf":"2026-12-20T10:08:00-06:00","period":{"year":2026,"month":12,"day":20},"snap":{"deals":"10:08 AM"},"stores":{"LCD":{"units":49,"new":22,"used":25,"blank":2}},"people":[{"name":"Braden Burns","store":"LCD","units":5.5,"new":2.5,"used":2,"blank":1,"trades":4,"novNew":1,"novUsed":0,"novTotal":1,"callsOut":0,"callsIn":0,"texts":0,"emails":0,"videos":null,"videosMTD":2,"tasks":0,"tasksPct":0.6655},{"name":"Chad Fett","store":"LCD","units":5.5,"new":0,"used":5.5,"blank":0,"trades":3,"novNew":1.5,"novUsed":11,"novTotal":12.5,"callsOut":0,"callsIn":0,"texts":0,"emails":0,"videos":0,"videosMTD":2,"tasks":0,"tasksPct":0.3},{"name":"Porter Derrick","store":"LCD","units":5,"new":0,"used":5,"blank":0,"trades":2,"novNew":0,"novUsed":16,"novTotal":16,"callsOut":0,"callsIn":0,"texts":2,"emails":0,"videos":null,"videosMTD":null,"tasks":0,"tasksPct":0.1615},{"name":"David Dixon","store":"LCD","units":4.5,"new":3.5,"used":1,"blank":0,"trades":2,"novNew":1,"novUsed":4,"novTotal":5,"callsOut":0,"callsIn":0,"texts":0,"emails":0,"videos":null,"videosMTD":null,"tasks":0,"tasksPct":0.0526},{"name":"Colton Boyette","store":"LCD","units":4,"new":2,"used":2,"blank":0,"trades":2,"novNew":2.5,"novUsed":2,"novTotal":4.5,"callsOut":0,"callsIn":0,"texts":0,"emails":0,"videos":null,"videosMTD":null,"tasks":0,"tasksPct":0.5636},{"name":"Bridges Godfrey","store":"LCD","units":2,"new":0,"used":1,"blank":1,"trades":1,"novNew":0.5,"novUsed":10,"novTotal":10.5,"callsOut":0,"callsIn":0,"texts":0,"emails":0,"videos":0,"videosMTD":2,"tasks":0,"tasksPct":0.3333},{"name":"Porter Trent","store":"LCD","units":1.5,"new":0,"used":1.5,"blank":0,"trades":1,"novNew":0,"novUsed":15,"novTotal":15,"callsOut":0,"callsIn":0,"texts":0,"emails":0,"videos":0,"videosMTD":26,"tasks":0,"tasksPct":0.2088}],"house":[],"sold":[],"appts":[]};
 const qs = new URLSearchParams(location.search), VIEW_KEY = qs.get('key');
-const FEED_URL = '/api/board'+(VIEW_KEY?'?key='+encodeURIComponent(VIEW_KEY):'');
+const A_MONTH = qs.get('month'), A_RANGE = qs.get('range');
+const FEED_URL = (A_MONTH?'/api/archive?month='+A_MONTH+(A_RANGE?'&range='+A_RANGE:''):'/api/board')+(VIEW_KEY?(A_MONTH?'&':'?')+'key='+encodeURIComponent(VIEW_KEY):'');
 const MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const STORE_NAMES = { LFS:'Lewis Ford', LCD:'Lewis CDJR', SFS:'Springdale Ford' };
 let DATA=null, lastStamp=null, isSample=false;
@@ -533,6 +534,59 @@ const s=Math.min(innerWidth/1920, innerHeight/1080); st.style.transform=`transla
 }
 PHONE.addEventListener('change',fit); addEventListener('resize',fit); fit();
 let mt; addEventListener('mousemove',()=>{ document.body.classList.add('cursor'); clearTimeout(mt); mt=setTimeout(()=>document.body.classList.remove('cursor'),4000); });
+</script>
+
+<style>
+#abar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(1060px,94vw);background:rgba(16,18,24,.96);color:#e8eaf2;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 14px;font:13px/1.45 -apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#abar b{font-size:13px}#abar .tag{background:#f5b942;color:#191204;border-radius:99px;padding:1px 8px;font-weight:700;font-size:11px}
+#abar a{color:#9ec2ff}#abar input{background:#1d2027;color:#e8eaf2;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 6px;font:inherit;color-scheme:dark}
+#abar button{background:#f5b942;color:#191204;border:0;border-radius:8px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+#abar .msg{opacity:.85}
+</style>
+<script>
+(function(){
+var qs=new URLSearchParams(location.search), M=qs.get('month'); if(!M) return;
+var RANGE=qs.get('range')||'', KEY=qs.get('key')||'', BASE='';
+var ARCH=BASE+'/api/archive?month='+M+(KEY?'&key='+encodeURIComponent(KEY):'');
+var bar=document.createElement('div'); bar.id='abar';
+var mname=new Date(M+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+var lastDay=new Date(+M.slice(0,4),+M.slice(5,7),0).getDate(), maxD=M+'-'+String(lastDay).padStart(2,'0');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function links(list){
+  var h='<a href="?month='+M+(KEY?'&key='+encodeURIComponent(KEY):'')+'">Final snapshot</a>';
+  (list||[]).forEach(function(r){var v=r.start+'_'+r.end, on=RANGE===v;
+    h+=' \u00b7 '+(on?'<b>'+esc(r.start.slice(5))+' \u2013 '+esc(r.end.slice(5))+'</b>':'<a href="?month='+M+'&range='+v+(KEY?'&key='+encodeURIComponent(KEY):'')+'">'+esc(r.start.slice(5))+' \u2013 '+esc(r.end.slice(5))+'</a>');});
+  return h;
+}
+function draw(list,msg){
+  bar.innerHTML='<b>Previous month \u2014 '+esc(mname)+'</b><span class="tag">'+(RANGE?'RECALCULATED '+esc(RANGE.replace('_',' \u2013 ')):'FINAL SNAPSHOT')+'</span><span>'+links(list)+'</span>'+
+  '<label>From <input type="date" id="ab-from" min="'+M+'-01" max="'+maxD+'"></label><label>To <input type="date" id="ab-to" min="'+M+'-01" max="'+maxD+'"></label>'+
+  '<button id="ab-go" type="button">Recalculate</button><span class="msg" id="ab-msg">'+esc(msg||'')+'</span>';
+  document.getElementById('ab-go').onclick=async function(){
+    var s=document.getElementById('ab-from').value, e=document.getElementById('ab-to').value, m=document.getElementById('ab-msg');
+    if(!s||!e||s>e){m.textContent='Pick a start and end date inside '+mname+'.';return}
+    m.textContent='Requesting\u2026';
+    try{
+      var r=await fetch(BASE+'/api/archive',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'recalc-request',month:M,start:s,end:e,key:KEY})});
+      var o=await r.json().catch(function(){return{}});
+      if(!r.ok) throw new Error(o.error||'Request failed.');
+      m.textContent='Recalculation requested for '+s+' \u2013 '+e+'. It runs within about 15 minutes during board hours \u2014 this page will switch to it when ready.';
+      watch(s+'_'+e);
+    }catch(x){m.textContent=x.message}
+  };
+}
+function watch(want){
+  var iv=setInterval(async function(){
+    try{var r=await fetch(ARCH+'&list=1'); var o=await r.json();
+      if(o.recalcs&&o.recalcs.some(function(x){return x.start+'_'+x.end===want})){clearInterval(iv); location.search='?month='+M+'&range='+want+(KEY?'&key='+encodeURIComponent(KEY):'');}
+    }catch(e){}
+  },60000);
+}
+(async function(){
+  document.body.appendChild(bar); draw([]);
+  try{var r=await fetch(ARCH+'&list=1'); var o=await r.json(); draw(o.recalcs||[]);}catch(e){}
+})();
+})();
 </script>
 </body>
 </html>
